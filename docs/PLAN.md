@@ -1,6 +1,6 @@
 # Database connector implementation plan
 
-Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. The remaining modules below are planned.
+Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. MySQL, SQL Server, MongoDB, tool handlers and policy enforcement remain planned work.
 
 ```text
 config/                 connection.json, entities.json, roles.json, reports.json, limits.json
@@ -44,7 +44,7 @@ The step 0 PostgreSQL 16 fixture produced the following baseline under the `conn
 
 1. Load the five JSON files before serving requests. Reject unknown keys, invalid types and unresolved entity, field, role or environment references. Report the file and offending path. Resolve the secret in memory and use the configured read replica when available.
 2. The adapter interface covers schema/index discovery and bounded reads. The introspection CLI uses the read-only account to draft entities.json for engineer review and flags unindexed filter/sort fields. Add adapters and real service fixtures in their assigned steps.
-3. Authenticate with the client's IdP. Map the verified email to a configured role and trusted user attributes. Deny unmapped identities. The query builder applies entity permissions, row predicates and field restrictions to metadata, projections, joins, aggregates and report inputs/outputs. Identifiers come from validated configuration. Bind all caller values.
+3. Authenticate with the client's IdP. Map the verified email to a configured role and trusted user attributes. Deny unmapped email addresses. The default role remains null unless a client explicitly configures one. The query builder applies entity permissions, row predicates and field restrictions to metadata, projections, joins, aggregates and report inputs/outputs. Identifiers come from validated configuration. Bind all caller values.
 4. Publish exactly `list_entities`, `describe_entity`, `search_records`, `get_record`, `aggregate` and `run_report`. Bound reads by role, per-user rate limit and timeout. Search uses deterministic sort order and a lookahead row to determine truncation and the next cursor. Cap pages at 100. Reports accept only configured IDs and typed parameters. Log query metadata without credentials or filter values.
 5. Exercise the six tools against the seeded database. Cover 20 adversarial role requests, injection values, over-limit pagination and p95 below three seconds on an indexed million-row fixture. Record Claude and ChatGPT checks in docs/MANUAL_TESTS.md. Time a second engineer configuring another client with the JSON files and README against the four-hour target.
 

@@ -1,6 +1,6 @@
 # PRD traceability
 
-This audit covers the repository through project step 1b. Build numbers below refer to the seven stages in the local PRD. The target is a Private Connectors template for operations, finance, account and support staff at firms of roughly 20–500 people using team AI clients. The PRD budgets about 1.5 engineer-weeks for the engine and assumes no upstream product dependency.
+This audit covers the repository through project step 2. Build numbers below refer to the seven stages in the local PRD. The target is a Private Connectors template for operations, finance, account and support staff at firms of roughly 20–500 people using team AI clients. The PRD budgets about 1.5 engineer-weeks for the engine and assumes no upstream product dependency.
 
 A **done** configuration row means the startup loader validates the contract. Runtime enforcement has its own rows. For exclusions, **done** describes the current connector surface as inspected at this revision. **Manual** identifies a check or record that requires a person. “not yet” in the evidence column means there is no automated proof of the full requirement. Where a test covers only part of a requirement, the notes identify that boundary.
 
@@ -8,23 +8,23 @@ A **done** configuration row means the startup loader validates the contract. Ru
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Read PostgreSQL through its driver adapter | `db/init/`, `docker-compose.yml` | `tests/integration/postgres-bootstrap.test.ts` — `connector session has the expected identity and database limits` | in progress | A live fixture and restricted login exist. The application adapter is pending. |
+| Read PostgreSQL through its driver adapter | `src/adapters/postgres/adapter.ts` | `tests/integration/postgres-adapter.test.ts` - `uses the replica endpoint and binds scalar plan values` | done | Runs on PostgreSQL 16 with a real pool. |
 | Read MySQL through its driver adapter | not yet | not yet | not started | Only the driver identifier is accepted in connection configuration. |
 | Read SQL Server through its driver adapter | not yet | not yet | not started | Only the driver identifier is accepted in connection configuration. |
 | Read MongoDB through its driver adapter | not yet | not yet | not started | Only the driver identifier is accepted in connection configuration. |
-| Generate an editable entity draft from live metadata | not yet | not yet | not started | An engineer must review and trim the draft before exposing it. |
+| Generate an editable entity draft from live metadata | `src/cli/introspect.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `CLI protects existing files and the generated seed draft passes full config validation` | done | Exclusive output by default. Review warnings before applying a draft. |
 
 ## Scope included
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Discover the source schema | not yet | not yet | not started | The introspection CLI is pending. |
-| Present engineer-selected business entities over tables or collections | `config/entities.json`, `src/config/schemas.ts` | `tests/unit/config.test.ts` — `loads all five repository documents using the default directory` | in progress | FieldOps maps five tables. Runtime discovery and collection support remain. |
-| Execute search with bound values | not yet | not yet | not started | Requires the query builder and adapter execution path. |
-| Execute single-record lookup with bound values | not yet | not yet | not started | Requires the query builder and adapter execution path. |
-| Execute grouped aggregation with bound values | not yet | not yet | not started | Requires the query builder and adapter execution path. |
+| Discover the source schema | `src/adapters/postgres/catalog.ts` | `tests/integration/postgres-adapter.test.ts` - `live draft covers seed types, primary keys, foreign keys, indexes and sensitive fields` | in progress | PostgreSQL discovery is verified. Three other database implementations remain. |
+| Present engineer-selected business entities over tables or collections | `config/entities.json`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `CLI protects existing files and the generated seed draft passes full config validation` | in progress | The PostgreSQL draft supports curation. Runtime tool projections and collection discovery remain. |
+| Execute search with bound values | not yet | not yet | not started | PostgreSQL binding is available. The tool and its query builder remain pending. |
+| Execute single-record lookup with bound values | not yet | not yet | not started | PostgreSQL binding is available. The tool and its query builder remain pending. |
+| Execute grouped aggregation with bound values | not yet | not yet | not started | PostgreSQL binding is available. The tool and its query builder remain pending. |
 | Bound the number of returned rows | `config/limits.json`, `src/config/schemas.ts` | `tests/unit/config.test.ts` — `rejects invalid config: max-too-high` | in progress | Configuration caps pages at 100. Runtime limits and lookahead are pending. |
-| Bound execution time | `config/limits.json`, `db/init/03-readonly-role.sh`, `src/config/validate.ts` | `tests/integration/postgres-bootstrap.test.ts` — `connector session has the expected identity and database limits` | in progress | The Postgres fixture has a five-second timeout. Adapters must apply the client setting. |
+| Bound execution time | `src/adapters/postgres/adapter.ts`, `src/config/validate.ts` | `tests/integration/postgres-adapter.test.ts` - `configured timeout cancels pg_sleep across concurrent pooled sessions` | in progress | Verified per PostgreSQL session. Other driver implementations remain. |
 | Restrict entity visibility by role | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: role-entity` | in progress | Policy references are checked at startup. Query-time enforcement is pending. |
 | Restrict row visibility by role | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: row-field` | in progress | Policy references are checked at startup. Query-time enforcement is pending. |
 | Restrict field visibility by role | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: hidden-field` | in progress | Policy references are checked at startup. Query-time enforcement is pending. |
@@ -36,8 +36,8 @@ A **done** configuration row means the startup loader validates the contract. Ru
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | Keep model-supplied SQL off the connector interface | `src/app.module.ts`, `config/reports.json` | not yet | done | No tool controllers or evaluator are registered. The three shipped SQL strings are engineer-authored SELECTs. |
-| Exclude changes to business data | `db/init/03-readonly-role.sh`, `src/app.module.ts` | `tests/integration/postgres-bootstrap.test.ts` — `PostgreSQL rejects INSERT in the connector session` | done | DELETE rejection is also tested. Admin seed utilities are separate from connector execution. |
-| Exclude database-definition operations | `src/app.module.ts`, `db/init/03-readonly-role.sh` | not yet | done | There is no schema-management handler. Schema creation runs during fixture provisioning. |
+| Exclude changes to business data | `src/adapters/postgres/permissions.ts`, `db/init/03-readonly-role.sh` | `tests/integration/postgres-adapter.test.ts` - `refuses inherited one-column UPDATE grant` | done | Also checks table grants and rejects a writable session. The bootstrap suite continues to exercise INSERT and DELETE refusal. |
+| Exclude database-definition operations | `src/adapters/postgres/permissions.ts`, `src/app.module.ts` | `tests/integration/postgres-adapter.test.ts` - `refuses schema CREATE privilege` | done | The adapter also checks table and schema ownership. No public DDL tool exists. |
 | Exclude warehouse and BI product features | `src/app.module.ts` | not yet | done | The planned grouped metrics and optional chart serve individual tool results. |
 | Exclude vector retrieval | `src/app.module.ts` | not yet | done | No embedding, index or similarity-search interface is exposed. |
 
@@ -56,7 +56,7 @@ A **done** configuration row means the startup loader validates the contract. Ru
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `connection.json` specifies the driver, endpoint host, database, environment secret reference, replica and statement deadline | `config/connection.json`, `src/config/schemas.ts`, `src/config/loader.ts` | `tests/unit/config.test.ts` — `loads all five repository documents using the default directory` | done | The six JSON keys are asserted. The loaded configuration fixes the account to `connector_ro`. |
+| `connection.json` specifies the driver, endpoint host, database, environment secret reference, replica and statement deadline | `config/connection.json`, `src/config/endpoint.ts`, `src/config/loader.ts` | `tests/integration/postgres-adapter.test.ts` - `custom port is honored and an unavailable endpoint fails safely` | done | The six keys remain. Account, port and TLS settings are resolved from the environment URI. The config suite verifies safe serialization. |
 | `entities.json` maps the source object and declares visible fields, masks and joins | `config/entities.json`, `src/config/schemas.ts`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `loads all five repository documents using the default directory`; `tests/unit/config.test.ts` — `rejects invalid config: join-remote` | done | Both ends of each join are validated. Source identifiers, keys and field capabilities support lookup and filtering. |
 | `roles.json` defines accessible entities, row predicates and hidden fields by role | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: row-field`; `tests/unit/config.test.ts` — `rejects invalid config: hidden-field` | done | The users map associates email with role and scalar attributes. |
 | `reports.json` stores named statements and their typed arguments | `config/reports.json`, `src/config/schemas.ts`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: report-placeholder`; `tests/unit/config.test.ts` — `rejects invalid config: unused-param` | done | Startup also checks report roles, entities and reserved bindings. |
@@ -66,10 +66,10 @@ A **done** configuration row means the startup loader validates the contract. Ru
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Authenticate through the client’s OAuth 2.0 identity provider and resolve role by email | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: user-role` | in progress | Only the static email-to-role mapping exists. The provider flow and verified identity mapping are pending. |
-| Use one shared read-only database identity and select the replica when available | `src/config/loader.ts`, `db/init/03-readonly-role.sh` | `tests/integration/postgres-bootstrap.test.ts` — `connector session has the expected identity and database limits` | in progress | The fixture enforces the account defaults. Runtime routing and all four driver contracts remain. |
+| Authenticate through the client’s OAuth 2.0 identity provider and resolve role by email | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: user-role` | in progress | Unlisted email is denied by default. Only the static email-to-role mapping exists. The provider flow and verified identity mapping are pending. |
+| Use one shared read-only database identity and select the replica when available | `src/config/endpoint.ts`, `src/adapters/postgres/` | `tests/integration/postgres-adapter.test.ts` - `uses the replica endpoint and binds scalar plan values` | in progress | PostgreSQL verifies grants and routes to the configured replica hostname. Other adapter contracts remain. |
 | Apply row restrictions and field masking while building queries | `config/roles.json`, `config/entities.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `accepts custom scalar user attributes, literal row filters and both mask kinds` | in progress | This test proves configuration support. The query builder is pending. |
-| Bind all query values and keep filter data separate from the statement | `src/query/sql-placeholders.ts` | `tests/unit/sql-placeholders.test.ts` — `returns each binding and its exact source span, including repeated names beside casts` | in progress | Tokenizer coverage only. No driver binding or injection acceptance test exists. |
+| Bind all query values and keep filter data separate from the statement | `src/query/plan.ts`, `src/adapters/postgres/adapter.ts` | `tests/integration/postgres-adapter.test.ts` - `uses the replica endpoint and binds scalar plan values` | in progress | The adapter binds parameters through pg. End-to-end query-builder and tool coverage is pending. |
 | Provide read access without an approval workflow | `src/app.module.ts` | not yet | done | The current module registers no approval flow. Review the published tools when handlers exist. |
 
 ## User interface
@@ -84,13 +84,13 @@ A **done** configuration row means the startup loader validates the contract. Ru
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| 1. Implement driver adapters and metadata discovery | not yet | not yet | not started | PostgreSQL fixture is available for the first adapter. |
+| 1. Implement driver adapters and metadata discovery | `src/adapters/`, `src/query/plan.ts`, `src/cli/` | `tests/integration/postgres-adapter.test.ts` - `live draft covers seed types, primary keys, foreign keys, indexes and sensitive fields` | in progress | The interface, PostgreSQL implementation and draft command are complete. MySQL, SQL Server and MongoDB remain. |
 | 2. Build queries and register the six read tools | `src/query/sql-placeholders.ts` | not yet | in progress | Placeholder scanning exists. Compilation, handlers, audit events and execution remain. |
 | 3. Enforce row restrictions and field masking | not yet | not yet | not started | Configuration validation precedes enforcement. |
 | 4. Connect OAuth sign-in to role resolution | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: user-role` | in progress | Only static role references are verified. |
 | 5. Build MCP Apps table and detail views | not yet | not yet | not started | Both UI routes remain to be implemented. |
 | 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Local tests run against real Postgres. Studio cases and CI runs remain. |
-| 7. Deliver client setup and operational documentation | `README.md`, `docs/PLAN.md` | not yet | in progress | Bootstrap guidance exists. Client runbook, planned metrics command and onboarding trial remain. |
+| 7. Deliver client setup and operational documentation | `README.md`, `docs/PLAN.md` | not yet | in progress | Bootstrap, URI configuration and draft generation are documented. Client runbook, planned metrics command and onboarding trial remain. |
 
 ## Acceptance checks
 
@@ -117,6 +117,6 @@ A **done** configuration row means the startup loader validates the contract. Ru
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | Confirm a viable private route from NitroCloud to the client database | not yet | not yet | manual | Ask the mentor to confirm fixed egress IP or tunnel support before a quote. |
-| Identify slow filters on large data sets | not yet | not yet | not started | Introspection should flag missing index coverage. Enforce timeouts and benchmark representative filters. |
+| Identify slow filters on large data sets | `src/adapters/postgres/catalog.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `warns about a large analyzed table with no key or filter index` | in progress | Verified against an analyzed 501,000-row fixture. Other driver warnings and the latency benchmark remain. |
 | Handle demand for ad hoc SQL through an engineer-reviewed report catalog | `config/reports.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: report-placeholder` | in progress | Catalog support exists. The report tool and operational intake process remain. |
 | Obtain client agreement on where host models process returned data | not yet | not yet | manual | Collect written acceptance in the deployment runbook before rollout. |

@@ -5,7 +5,7 @@ Real database, real data, read-only account. No mocks.
 ## Run
     cp .env.example .env
 
-Set independent random values for `POSTGRES_ADMIN_PASSWORD` and `CONNECTOR_RO_PASSWORD` in the local `.env`. Set `DBC_PG_PASSWORD` to the same value as `CONNECTOR_RO_PASSWORD` before the first database startup.
+Set independent random values for `POSTGRES_ADMIN_PASSWORD` and `CONNECTOR_RO_PASSWORD` in the local `.env`. Put the same connector password, percent-encoded, into the fixture URI in `DBC_DATABASE_URI`. The admin password is for local provisioning and integration-test setup. Client deployments supply only their read-only URI to the application.
 
     docker compose --env-file .env up -d --wait
     # verify the read-only account:
@@ -29,7 +29,7 @@ The test suite connects over TCP using the read-only password. The [implementati
 ## Config
 The server loads the five JSON documents from `./config` before starting MCP. Set
 `DBC_CONFIG_DIR` to use another directory. Relative paths are resolved from the working
-directory. The loader fixes the database account to `connector_ro`. In existing client
+directory. The URI supplies the client's read-only account, password, port and TLS options. In existing client
 copies, remove `port`, `user` and `ssl` from `connection.json`. Its keys are now
 `driver`, `host`, `database`, `secret_ref` (an `env:NAME` reference), `read_replica`
 and `statement_timeout_ms`. Rename each entity's `relations` key to `joins`,
@@ -41,3 +41,19 @@ The checked-in files give a complete working example. Fixed-shape objects reject
 keys. Each user entry requires a role and can define scalar attributes for row policies.
 A report declares each caller-supplied SQL parameter in `params`. The engine owns
 `:row_limit` and `:user_region_id`.
+
+## Connect a PostgreSQL database
+
+Use PostgreSQL 16 or later with a dedicated login whose sessions default to read-only. Grant SELECT on the required tables in the public schema. The server verifies a new pooled session before using it. Startup fails if the login can write or perform DDL in that schema, including through inherited roles, ownership or column grants.
+
+Set the environment variable named in `secret_ref` to a full `postgresql://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require` URI. Percent-encode the credentials. The primary host and database must agree with the JSON. An optional `read_replica` is a hostname that uses the same account, port, database and TLS configuration. A replica connection failure stops startup. Every session uses the configured statement timeout.
+
+TLS verifies the server certificate and hostname by default. The PostgreSQL adapter accepts `sslmode=require`, `verify-ca` and `verify-full` with hostname verification, and `sslrootcert`, `sslcert` and `sslkey` file paths. Use `sslmode=disable` for the local Compose fixture. Keep the URI in the environment.
+
+## Draft the entity mapping
+
+    npm run introspect -- ./entities.draft.json
+
+The command needs the connection document and its URI. If the config directory already contains an entity map, the draft uses its aliases, hidden columns and masks. It discovers table names, supported field types, single-column keys and foreign-key joins. Filter and sort flags require a usable leading B-tree key. Review the warnings for sensitive names, missing indexes, keyless tables and large tables with likely unindexed filters. Unsupported columns, keys and joins are identified for review. The current entity format requires one primary-key field.
+
+Review the draft alongside the client's roles and reports, then remove fields and tables the client should not expose. An existing destination is protected, including the active `config/entities.json`. Pass `--force` only for an intentional replacement.

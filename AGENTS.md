@@ -11,7 +11,7 @@ connection.json, entities.json, roles.json, reports.json, limits.json.
 
 ## HARD RULES (never break these)
 1. NO MOCKS. No mocked database, no fake adapters, no stubbed auth, no hard-coded sample results, no "TODO: implement later" in shipped code paths. Tests run against real services started by docker-compose (Postgres first; MySQL, SQL Server, MongoDB, Keycloak when their steps arrive). If something truly cannot be done in this environment, write it in docs/BLOCKERS.md with the exact reason. Never fake it.
-2. READ-ONLY. No writes, no schema changes, no free-form SQL written by the model. The connector uses ONLY the read-only DB account (connector_ro), never admin credentials.
+2. READ-ONLY. No writes, no schema changes, no free-form SQL written by the model. The connector uses ONLY the client's verified read-only DB account from its secret URI. The local fixture names that account connector_ro. Never use admin credentials in the connector.
 3. Every query is parameterised. Filter values are NEVER concatenated into a query string. Identifiers (table/column names) come only from the validated config allowlist, never from user input.
 4. Role entity, row and field restrictions are enforced in the query builder, not in prompts or tool descriptions.
 5. Results above the row limit return truncated=true plus a cursor.

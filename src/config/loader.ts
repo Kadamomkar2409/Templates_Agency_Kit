@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { resolveEndpoint, type Endpoint } from './endpoint.js';
 import { fail } from './errors.js';
 import {
   connectionSchema, entitiesSchema, limitsSchema, reportsSchema, rolesSchema,
@@ -10,7 +11,7 @@ import { validateReferences } from './validate.js';
 
 type DeepReadonly<T> = { readonly [K in keyof T]: DeepReadonly<T[K]> };
 export type ConnectorConfig = DeepReadonly<ConfigFiles & {
-  connection: ConfigFiles['connection'] & { user: 'connector_ro'; password: string };
+  connection: ConfigFiles['connection'] & { endpoint: Endpoint };
 }>;
 export const CONNECTOR_CONFIG = Symbol('ConnectorConfig');
 
@@ -66,24 +67,26 @@ function read<S extends z.ZodTypeAny>(dir: string, file: keyof ConfigFiles, sche
   return result.data;
 }
 
+export function loadEntities(directory: string) {
+  return read(directory, 'entities', entitiesSchema);
+}
+
+export function loadConnection(directory = process.env.DBC_CONFIG_DIR ?? './config'): ConnectorConfig['connection'] {
+  const document = read(directory, 'connection', connectionSchema);
+  const connection = { ...document, endpoint: resolveEndpoint(document) };
+  Object.defineProperty(connection, 'endpoint', { enumerable: false });
+  return Object.freeze(connection);
+}
+
 export function loadConfig(directory = process.env.DBC_CONFIG_DIR ?? './config'): ConnectorConfig {
-  const config: ConfigFiles = {
-    connection: read(directory, 'connection', connectionSchema),
-    entities: read(directory, 'entities', entitiesSchema),
+  const config = {
+    connection: loadConnection(directory),
+    entities: loadEntities(directory),
     roles: read(directory, 'roles', rolesSchema),
     reports: read(directory, 'reports', reportsSchema),
     limits: read(directory, 'limits', limitsSchema),
   };
   validateReferences(config);
-  const name = config.connection.secret_ref.slice('env:'.length);
-  const password = process.env[name];
-  if (!password) {
-    const reason = password === undefined ? 'missing' : 'empty';
-    fail('connection', ['secret_ref'], `environment variable ${name} is ${reason}`);
-  }
-  const connection = { ...config.connection, user: 'connector_ro' as const, password };
-  Object.defineProperty(connection, 'password', { enumerable: false });
-  const resolved = { ...config, connection };
-  freeze(resolved);
-  return resolved;
+  freeze(config);
+  return config;
 }

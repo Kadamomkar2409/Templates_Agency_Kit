@@ -1,5 +1,10 @@
-import { ConfigModule, McpApp, Module } from '@nitrostack/core';
+import { McpApp, Module } from '@nitrostack/core';
 import { CONNECTOR_CONFIG, loadConfig } from './config/loader.js';
+
+import { PostgresAdapter } from './adapters/postgres/adapter.js';
+
+const config = loadConfig();
+export const database = new PostgresAdapter(config.connection);
 
 @McpApp({
   module: AppModule,
@@ -7,7 +12,6 @@ import { CONNECTOR_CONFIG, loadConfig } from './config/loader.js';
 })
 @Module({
   name: 'app',
-  imports: [ConfigModule.forRoot()],
-  providers: [{ provide: CONNECTOR_CONFIG, useValue: loadConfig() }],
+  providers: [{ provide: CONNECTOR_CONFIG, useValue: config }, { provide: PostgresAdapter, useValue: database }],
 })
 export class AppModule {}

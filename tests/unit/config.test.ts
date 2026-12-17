@@ -61,7 +61,7 @@ test('accepts custom scalar user attributes, literal row filters and both mask k
 
 test('loads all five repository documents using the default directory', () => {
   const cfg = loadConfig();
-  assert.equal(cfg.connection.user, 'connector_ro');
+  assert.ok(cfg.connection.endpoint.user.length > 0);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync('config/connection.json', 'utf8'))).sort(),
     ['database', 'driver', 'host', 'read_replica', 'secret_ref', 'statement_timeout_ms']);
   assert.equal(cfg.entities.entities.customer.primary_key, 'id');
@@ -131,23 +131,26 @@ for (const [directory, expected] of failures) {
 
 for (const scenario of ['missing', 'empty', 'valid'] as const) {
   test(`resolves env secret: ${scenario}`, () => {
-    const previous = process.env.DBC_PG_PASSWORD;
+    const previous = process.env.DBC_DATABASE_URI;
     const secret = randomBytes(32).toString('hex');
     try {
-      if (scenario === 'missing') delete process.env.DBC_PG_PASSWORD;
-      else process.env.DBC_PG_PASSWORD = scenario === 'empty' ? '' : secret;
+      if (scenario === 'missing') delete process.env.DBC_DATABASE_URI;
+      else process.env.DBC_DATABASE_URI = scenario === 'empty' ? '' : `postgresql://client_reader:${secret}@localhost:5544/fieldops?sslmode=require`;
       if (scenario === 'valid') {
         const config = loadConfig();
-        assert.ok(config.connection.password === secret);
+        assert.ok(config.connection.endpoint.password === secret);
+        assert.equal(config.connection.endpoint.port, 5544);
+        assert.equal(config.connection.endpoint.sslmode, 'require');
+        assert.equal(config.connection.endpoint.user, 'client_reader');
         assert.ok(!JSON.stringify(config).includes(secret));
       } else {
         assert.throws(() => loadConfig(), {
-          message: 'connection.json $.secret_ref: environment variable DBC_PG_PASSWORD is ' + scenario,
+          message: 'connection.json $.secret_ref: environment variable DBC_DATABASE_URI is ' + scenario,
         });
       }
     } finally {
-      if (previous === undefined) delete process.env.DBC_PG_PASSWORD;
-      else process.env.DBC_PG_PASSWORD = previous;
+      if (previous === undefined) delete process.env.DBC_DATABASE_URI;
+      else process.env.DBC_DATABASE_URI = previous;
     }
   });
 }

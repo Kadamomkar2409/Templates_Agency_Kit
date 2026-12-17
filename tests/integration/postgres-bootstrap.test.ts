@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import process from 'node:process';
 import { after, before, test } from 'node:test';
 import pg from 'pg';
+import { loadConnection } from '../../src/config/loader.js';
 
 // This suite always targets the local Compose fixture.
+const { endpoint } = loadConnection();
 const client = new pg.Client({
   host: '127.0.0.1',
   port: 5432,
   database: 'fieldops',
-  user: 'connector_ro',
-  password: process.env.DBC_PG_PASSWORD,
+  user: endpoint.user,
+  password: endpoint.password,
   connectionTimeoutMillis: 5000,
 });
 

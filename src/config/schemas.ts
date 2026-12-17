@@ -5,14 +5,15 @@ const identifier = text.regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'must be an identifier
 const positive = z.number().int().positive('must be positive');
 const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]);
 const names = z.array(identifier);
+const host = text.regex(/^(?:[A-Za-z0-9_.-]+|\[[A-Fa-f0-9:]+\])$/, 'must be a hostname or IP address without credentials or port');
 const map = <S extends z.ZodTypeAny>(value: S) => z.record(identifier, value);
 
 export const connectionSchema = z.object({
   driver: z.enum(['postgres', 'mysql', 'sqlserver', 'mongodb']),
-  host: text,
+  host,
   database: text,
   secret_ref: z.string().regex(/^env:[A-Za-z_][A-Za-z0-9_]*$/, 'must have the form env:NAME'),
-  read_replica: text.nullable(),
+  read_replica: host.nullable(),
   statement_timeout_ms: positive,
 }).strict();
 

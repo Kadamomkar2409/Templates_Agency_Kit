@@ -2,7 +2,7 @@
   "driver": "postgres",
   "host": "localhost",
   "database": "fieldops",
-  "secret_ref": "env:DBC_PG_PASSWORD",
+  "secret_ref": "env:DBC_DATABASE_URI",
   "read_replica": null,
   "statement_timeout_ms": 5000,
   "extra": 1
