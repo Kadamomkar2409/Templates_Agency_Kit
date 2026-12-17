@@ -10,7 +10,7 @@ import { validateReferences } from './validate.js';
 
 type DeepReadonly<T> = { readonly [K in keyof T]: DeepReadonly<T[K]> };
 export type ConnectorConfig = DeepReadonly<ConfigFiles & {
-  connection: ConfigFiles['connection'] & { password: string };
+  connection: ConfigFiles['connection'] & { user: 'connector_ro'; password: string };
 }>;
 export const CONNECTOR_CONFIG = Symbol('ConnectorConfig');
 
@@ -81,7 +81,7 @@ export function loadConfig(directory = process.env.DBC_CONFIG_DIR ?? './config')
     const reason = password === undefined ? 'missing' : 'empty';
     fail('connection', ['secret_ref'], `environment variable ${name} is ${reason}`);
   }
-  const connection = { ...config.connection, password };
+  const connection = { ...config.connection, user: 'connector_ro' as const, password };
   Object.defineProperty(connection, 'password', { enumerable: false });
   const resolved = { ...config, connection };
   freeze(resolved);

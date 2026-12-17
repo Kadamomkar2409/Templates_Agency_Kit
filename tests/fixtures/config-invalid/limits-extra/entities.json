@@ -13,7 +13,7 @@
         "created_at": { "type": "timestamp", "filterable": true, "sortable": true }
       },
       "hidden_columns": ["tax_id"],
-      "relations": {
+      "joins": {
         "jobs":     { "entity": "job",     "local": "id", "remote": "customer_id" },
         "invoices": { "entity": "invoice", "local": "id", "remote": "customer_id" },
         "tickets":  { "entity": "ticket",  "local": "id", "remote": "customer_id" }
@@ -29,7 +29,7 @@
         "email":     { "type": "string",  "filterable": false, "sortable": false },
         "region_id": { "type": "integer", "filterable": true, "sortable": true }
       },
-      "relations": {}
+      "joins": {}
     },
     "job": {
       "table": "jobs",
@@ -45,7 +45,7 @@
         "due_date":      { "type": "date", "filterable": true, "sortable": true },
         "created_at":    { "type": "timestamp", "filterable": true, "sortable": true }
       },
-      "relations": {
+      "joins": {
         "customer":   { "entity": "customer",   "local": "customer_id",   "remote": "id" },
         "technician": { "entity": "technician", "local": "technician_id", "remote": "id" },
         "invoices":   { "entity": "invoice",    "local": "id",            "remote": "job_id" }
@@ -65,7 +65,7 @@
         "issued_at":   { "type": "date", "filterable": true, "sortable": true },
         "due_at":      { "type": "date", "filterable": true, "sortable": true }
       },
-      "relations": {
+      "joins": {
         "customer": { "entity": "customer", "local": "customer_id", "remote": "id" },
         "job":      { "entity": "job",      "local": "job_id",      "remote": "id" }
       }
@@ -84,7 +84,7 @@
         "priority":      { "type": "enum", "values": ["low","medium","high"], "filterable": true, "sortable": true },
         "opened_at":     { "type": "timestamp", "filterable": true, "sortable": true }
       },
-      "relations": {
+      "joins": {
         "customer":   { "entity": "customer",   "local": "customer_id",   "remote": "id" },
         "technician": { "entity": "technician", "local": "technician_id", "remote": "id" }
       }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
@@ -27,7 +27,7 @@ test('invalid JSON and invalid secret references never echo source values', t =>
   const sensitive = randomBytes(32).toString('hex');
   writeFileSync(path, sensitive + ' invalid');
   assert.throws(() => loadConfig(directory), { message: 'connection.json $: invalid JSON' });
-  writeFileSync(path, JSON.stringify({ ...loadConfig().connection, secret_ref: sensitive }));
+  writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(resolve('config/connection.json'), 'utf8')), secret_ref: sensitive }));
   assert.throws(() => loadConfig(directory), { message: 'connection.json $.secret_ref: must have the form env:NAME' });
 });
 
@@ -62,7 +62,10 @@ test('accepts custom scalar user attributes, literal row filters and both mask k
 test('loads all five repository documents using the default directory', () => {
   const cfg = loadConfig();
   assert.equal(cfg.connection.user, 'connector_ro');
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync('config/connection.json', 'utf8'))).sort(),
+    ['database', 'driver', 'host', 'read_replica', 'secret_ref', 'statement_timeout_ms']);
   assert.equal(cfg.entities.entities.customer.primary_key, 'id');
+  assert.deepEqual(cfg.entities.entities.job.joins.customer, { entity: 'customer', local: 'customer_id', remote: 'id' });
   assert.equal(cfg.roles.default_role, null);
   assert.ok(cfg.reports.reports.overdue_jobs);
   assert.equal(cfg.limits.max_rows, 100);
@@ -83,9 +86,9 @@ test('freezes every object and array including nested role policies', () => {
 
 const failures = [
   ["connection-extra","connection.json $.extra: unknown key"],
-  ["wrong-account","connection.json $.user: must be connector_ro"],
+  ["wrong-account","connection.json $.user: unknown key"],
   ["invalid-ref","connection.json $.secret_ref: must have the form env:NAME"],
-  ["invalid-port","connection.json $.port: must be positive"],
+  ["invalid-port","connection.json $.port: unknown key"],
   ["entity-extra","entities.json $.entities.job.extra: unknown key"],
   ["field-extra","entities.json $.entities.job.fields.title.extra: unknown key"],
   ["field-type","entities.json $.entities.job.fields.title.type: unsupported field type"],
@@ -93,9 +96,9 @@ const failures = [
   ["enum-empty","entities.json $.entities.job.fields.status.values: must contain at least one value"],
   ["enum-missing","entities.json $.entities.job.fields.status.values: is required"],
   ["primary-key","entities.json $.entities.job.primary_key: unknown field on job"],
-  ["relation-entity","entities.json $.entities.job.relations.customer.entity: unknown entity"],
-  ["relation-local","entities.json $.entities.job.relations.customer.local: unknown field on job"],
-  ["relation-remote","entities.json $.entities.job.relations.customer.remote: unknown field on customer"],
+  ["join-entity","entities.json $.entities.job.joins.customer.entity: unknown entity"],
+  ["join-local","entities.json $.entities.job.joins.customer.local: unknown field on job"],
+  ["join-remote","entities.json $.entities.job.joins.customer.remote: unknown field on customer"],
   ["role-entity","roles.json $.roles.ops.entities[2]: unknown entity"],
   ["row-field","roles.json $.roles.ops.row_filters.job.field: unknown field on job"],
   ["row-entity","roles.json $.roles.ops.row_filters.missing: unknown entity"],

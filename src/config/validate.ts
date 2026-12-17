@@ -29,8 +29,8 @@ export function validateReferences(config: ConfigFiles): void {
         fail('entities', [...path, 'hidden_columns', i], 'hidden column also appears in exposed fields');
       }
     }
-    for (const [alias, rel] of Object.entries(entity.relations)) {
-      const p = [...path, 'relations', alias];
+    for (const [alias, rel] of Object.entries(entity.joins)) {
+      const p = [...path, 'joins', alias];
       entityAt(rel.entity, 'entities', [...p, 'entity']);
       checkField(name, rel.local, 'entities', [...p, 'local']);
       checkField(rel.entity, rel.remote, 'entities', [...p, 'remote']);

@@ -1,12 +1,9 @@
 {
   "driver": "postgres",
   "host": "localhost",
-  "port": 5432,
   "database": "fieldops",
-  "user": "connector_ro",
   "secret_ref": "env:DBC_PG_PASSWORD",
   "read_replica": null,
-  "ssl": false,
   "statement_timeout_ms": 5000,
   "extra": 1
 }

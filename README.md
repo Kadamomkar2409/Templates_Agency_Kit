@@ -29,7 +29,11 @@ The test suite connects over TCP using the read-only password. The [implementati
 ## Config
 The server loads the five JSON documents from `./config` before starting MCP. Set
 `DBC_CONFIG_DIR` to use another directory. Relative paths are resolved from the working
-directory. The connection must use `connector_ro` and an `env:NAME` secret reference.
+directory. The loader fixes the database account to `connector_ro`. In existing client
+copies, remove `port`, `user` and `ssl` from `connection.json`. Its keys are now
+`driver`, `host`, `database`, `secret_ref` (an `env:NAME` reference), `read_replica`
+and `statement_timeout_ms`. Rename each entity's `relations` key to `joins`,
+preserving the target entity and the local and remote field names.
 Validation errors identify the file and JSON path, for example
 `roles.json $.roles.ops.row_filters.job.field: unknown field on job`.
 

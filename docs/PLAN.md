@@ -1,6 +1,6 @@
 # Database connector implementation plan
 
-Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Paths below src/ other than index.ts and app.module.ts are planned work.
+Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. The remaining modules below are planned.
 
 ```text
 config/                 connection.json, entities.json, roles.json, reports.json, limits.json
@@ -44,7 +44,7 @@ The step 0 PostgreSQL 16 fixture produced the following baseline under the `conn
 
 1. Load the five JSON files before serving requests. Reject unknown keys, invalid types and unresolved entity, field, role or environment references. Report the file and offending path. Resolve the secret in memory and use the configured read replica when available.
 2. The adapter interface covers schema/index discovery and bounded reads. The introspection CLI uses the read-only account to draft entities.json for engineer review and flags unindexed filter/sort fields. Add adapters and real service fixtures in their assigned steps.
-3. Authenticate with the client's IdP. Map the verified email to a configured role and trusted user attributes. Deny unmapped identities. The query builder applies entity permissions, row predicates and field restrictions to metadata, projections, relations, aggregates and report inputs/outputs. Identifiers come from validated configuration. Bind all caller values.
+3. Authenticate with the client's IdP. Map the verified email to a configured role and trusted user attributes. Deny unmapped identities. The query builder applies entity permissions, row predicates and field restrictions to metadata, projections, joins, aggregates and report inputs/outputs. Identifiers come from validated configuration. Bind all caller values.
 4. Publish exactly `list_entities`, `describe_entity`, `search_records`, `get_record`, `aggregate` and `run_report`. Bound reads by role, per-user rate limit and timeout. Search uses deterministic sort order and a lookahead row to determine truncation and the next cursor. Cap pages at 100. Reports accept only configured IDs and typed parameters. Log query metadata without credentials or filter values.
 5. Exercise the six tools against the seeded database. Cover 20 adversarial role requests, injection values, over-limit pagination and p95 below three seconds on an indexed million-row fixture. Record Claude and ChatGPT checks in docs/MANUAL_TESTS.md. Time a second engineer configuring another client with the JSON files and README against the four-hour target.
 
@@ -61,4 +61,19 @@ The CLI ships its examples under `node_modules/@nitrostack/cli/templates/`. Path
 | Studio | Open the project in NitroStudio. Use Tools to call a handler with the schema-generated form. For conversation tests, add or generate cases under Test Cases, review the expected calls, select a model and choose Run All. Inspect arguments and outcomes in Results & Runs. Configure the project identity under Authentication for role-specific cases. [Tools](https://docs.nitrostack.ai/docs/studio/tools) · [Test Cases](https://docs.nitrostack.ai/docs/studio/test-cases) · [Authentication](https://docs.nitrostack.ai/docs/studio/authentication) |
 | NitroCloud | Set runtime secrets on the app. Sign in to NitroCloud in Studio, link the project to its app under Deployments, then deploy. Studio builds and uploads the bundle. Check the deployment status and use the app URL plus `/mcp`. Confirm private database reachability before client rollout. [Deployments](https://docs.nitrostack.ai/docs/studio/deployments) · [Cloud dashboard](https://docs.nitrostack.ai/docs/cloud/dashboard) |
 
-The local specification is `Templates_Agency_Kit (1).pdf`, pages 1–3. Studio tests, production deployment and client onboarding belong to later steps.
+The local root document `PRD.md` governs scope. Update [PRD traceability](PRD_TRACEABILITY.md) after each project step.
+
+## Pilot measurement by PRD build step
+
+- **Build step 2, query builder and tools.** Emit one query-log event per tool call. Record timestamp (UTC), user (stable identifier), role, tool, entity when applicable, returned row count, duration and success. A sanitized failure category supports incident review. Omit filter values by default and keep credentials, SQL parameter values and row contents out of the log.
+- **Build step 6, verification.** Check complete events for successful, denied and failed calls against the seeded service. Verify that the default events contain no filter values.
+- **Build step 7, operations runbook.** Plan an operator-only `npm run metrics` script that reads the query log for one client and one UTC week. Print distinct active users, queries per active user, and failed calls grouped by category for incident review. Count an active user once per week if they completed a successful query. Divide successful queries by that user count, reporting no activity for an empty week. Use the client's seat count for the same period to compute adoption. Track engineer deployment hours in the rollout record and reconcile error groups with confirmed incidents. The script is planned work.
+
+## Risks and mitigations
+
+| Risk | Planned action |
+| --- | --- |
+| Routing to a private database | Open question for the mentor before quoting a client. Confirm whether NitroCloud offers a fixed outbound IP the client can allowlist or a supported tunnel. Validate the chosen route during deployment. |
+| Expensive reads | During introspection flag filter and sort fields without suitable index coverage. For example, the fixture exposes `job.title` for filtering without an index on it. Rehearse representative queries with the timeout and performance fixture. |
+| Requests for arbitrary SQL | Collect the business question and have an engineer define and review a parameterized named report. Expose only its ID and declared arguments. |
+| Data processing location | Identify which host model receives results and obtain written client acceptance of the residency implications before rollout. |

@@ -10,12 +10,9 @@ const map = <S extends z.ZodTypeAny>(value: S) => z.record(identifier, value);
 export const connectionSchema = z.object({
   driver: z.enum(['postgres', 'mysql', 'sqlserver', 'mongodb']),
   host: text,
-  port: positive.max(65535),
   database: text,
-  user: z.literal('connector_ro', { errorMap: () => ({ message: 'must be connector_ro' }) }),
   secret_ref: z.string().regex(/^env:[A-Za-z_][A-Za-z0-9_]*$/, 'must have the form env:NAME'),
   read_replica: text.nullable(),
-  ssl: z.boolean(),
   statement_timeout_ms: positive,
 }).strict();
 
@@ -36,7 +33,7 @@ const entity = z.object({
   description: text,
   fields: map(field),
   hidden_columns: names.optional(),
-  relations: map(z.object({ entity: identifier, local: identifier, remote: identifier }).strict()),
+  joins: map(z.object({ entity: identifier, local: identifier, remote: identifier }).strict()),
 }).strict();
 export const entitiesSchema = z.object({ entities: map(entity) }).strict();
 

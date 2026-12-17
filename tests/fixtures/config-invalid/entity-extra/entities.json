@@ -40,7 +40,7 @@
       "hidden_columns": [
         "tax_id"
       ],
-      "relations": {
+      "joins": {
         "jobs": {
           "entity": "job",
           "local": "id",
@@ -84,7 +84,7 @@
           "sortable": true
         }
       },
-      "relations": {}
+      "joins": {}
     },
     "job": {
       "table": "jobs",
@@ -138,7 +138,7 @@
           "sortable": true
         }
       },
-      "relations": {
+      "joins": {
         "customer": {
           "entity": "customer",
           "local": "customer_id",
@@ -208,7 +208,7 @@
           "sortable": true
         }
       },
-      "relations": {
+      "joins": {
         "customer": {
           "entity": "customer",
           "local": "customer_id",
@@ -277,7 +277,7 @@
           "sortable": true
         }
       },
-      "relations": {
+      "joins": {
         "customer": {
           "entity": "customer",
           "local": "customer_id",

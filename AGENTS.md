@@ -4,7 +4,7 @@
 A reusable MCP server template that turns a client's database into role-scoped, READ-ONLY tools used inside Claude and ChatGPT as a custom connector. A second client must be configurable in under 4 hours by an engineer who did not build it, using only JSON config files and the README.
 
 ## Tools to expose (exactly these six)
-list_entities, describe_entity, search_records (limit max 100, cursor, truncated flag), get_record, aggregate (group_by, metric, filters), run_report (report_id, params).
+list_entities(), describe_entity(entity), search_records(entity, filters, sort, limit, cursor), get_record(entity, id), aggregate(entity, group_by, metric, filters), run_report(report_id, params). Search caps limit at 100 and returns rows, the next cursor and the truncated flag.
 
 ## Config files (config/), validated at startup with strict schemas; invalid config must fail with a clear message
 connection.json, entities.json, roles.json, reports.json, limits.json.
@@ -27,7 +27,7 @@ connection.json, entities.json, roles.json, reports.json, limits.json.
 - TypeScript strict mode. No `any` unless justified in a comment. Lint and typecheck must pass.
 - GIT: Never commit .env, secrets, node_modules, PDFs or build output. After each step, commit with a message "feat(step-N): <summary>" and run `git push origin main`. If the push fails, report the exact error and stop; do not try workarounds like force-pushing, rewriting history, or changing remotes.
 - ENVIRONMENT: Windows with PowerShell 5.1. Do NOT chain commands with &&; run them separately or use `;`. The project path contains a space (E:\Nitrostack\T5 Templates_Agency_Kit), so always quote paths. Docker Desktop is the Docker runtime. Use cross-platform npm scripts (no bash-only commands) so the project also works on Linux and CI.
-- REFERENCE: the original template spec is the local file "Templates_Agency_Kit (1).pdf" in the repo root (not committed to Git). Read it when you need the exact requirements.
+- REFERENCE: PRD.md in the repo root (local only, never committed) is the source of truth. Every step must stay inside its scope: In/Out lists, the six tools, the five config files, access rules, UI components, build steps, acceptance tests and pilot metrics. If a decision conflicts with the PRD, the PRD wins and the conflict is recorded in docs/DECISIONS.md. After every step, update docs/PRD_TRACEABILITY.md.
 
 ## DEFINITION OF DONE (the project)
 Acceptance tests, all automated except where marked manual:
