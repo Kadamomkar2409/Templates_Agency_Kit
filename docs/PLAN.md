@@ -1,6 +1,6 @@
 # Database connector implementation plan
 
-Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. MySQL, SQL Server, MongoDB, tool handlers and policy enforcement remain planned work.
+Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. Step 3a adds scoped search and lookup. MySQL, SQL Server, MongoDB, MCP handlers and role resolution remain planned work.
 
 ```text
 config/                 connection.json, entities.json, roles.json, reports.json, limits.json
@@ -41,6 +41,10 @@ The step 0 PostgreSQL 16 fixture produced the following baseline under the `conn
 | 4 | 50 | 8 | 300 | 600 | 250 |
 
 ## Module boundaries
+
+Project step 3a implements the internal search and primary-key lookup paths. `src/query/records.ts` accepts a mandatory resolved `AccessContext` and builds a `ParameterizedPlan<ReadOperation>`. The PostgreSQL adapter renders the plan and binds its values. Search returns visible rows, column metadata, row count, truncation and a signed continuation token. The unrestricted context factory lives under tests. MCP handlers, identity-to-role resolution and related-record reads remain assigned to later steps.
+
+Search accepts AND-ed `filters` entries with `field`, `op` and `value`, and ordered `sort` entries with `field` and `direction` (`asc` or `desc`). Omit filters for an unfiltered search. `in` takes a nonempty bounded list, `between` includes both endpoints, and `is_null` defaults to true (false tests for a present value). Internal callers can narrow the projection separately from the five PRD request inputs.
 
 1. Load the five JSON files before serving requests. Reject unknown keys, invalid types and unresolved entity, field, role or environment references. Report the file and offending path. Resolve the secret in memory and use the configured read replica when available.
 2. The adapter interface covers schema/index discovery and bounded reads. The introspection CLI uses the read-only account to draft entities.json for engineer review and flags unindexed filter/sort fields. Add adapters and real service fixtures in their assigned steps.

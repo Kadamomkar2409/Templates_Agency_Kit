@@ -5,7 +5,9 @@ Real database, real data, read-only account. No mocks.
 ## Run
     cp .env.example .env
 
-Set independent random values for `POSTGRES_ADMIN_PASSWORD` and `CONNECTOR_RO_PASSWORD` in the local `.env`. Put the same connector password, percent-encoded, into the fixture URI in `DBC_DATABASE_URI`. The admin password is for local provisioning and integration-test setup. Client deployments supply only their read-only URI to the application.
+Set independent random values for `POSTGRES_ADMIN_PASSWORD` and `CONNECTOR_RO_PASSWORD` in the local `.env`. Put the same connector password, percent-encoded, into the fixture URI in `DBC_DATABASE_URI`. The admin password is for local provisioning and integration-test setup. Keep database provisioning credentials out of client application environments.
+
+Set `DBC_CURSOR_SECRET` to a separate cryptographically random signing key of at least 32 characters. Use the same key across instances serving one client. Changing the key invalidates outstanding pagination cursors. The server checks it at startup.
 
     docker compose --env-file .env up -d --wait
     # verify the read-only account:

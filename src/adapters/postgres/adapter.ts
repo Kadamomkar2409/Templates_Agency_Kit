@@ -1,15 +1,18 @@
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import type { ConnectorConfig } from '../../config/loader.js';
-import type { ParameterizedPlan, ResultRow } from '../../query/plan.js';
+import type { BoundValue, ParameterizedPlan, ResultRow } from '../../query/plan.js';
+import type { ReadOperation } from '../../query/read-plan.js';
+import { renderRead } from './read-sql.js';
 import type { CatalogTable, DatabaseAdapter } from '../database-adapter.js';
 import { readCatalog } from './catalog.js';
 import { DatabaseAccessError, verifySession } from './permissions.js';
 
-export class PostgresAdapter implements DatabaseAdapter<string> {
+type QueryObserver = (sql: string, parameters: readonly BoundValue[]) => void;
+export class PostgresAdapter implements DatabaseAdapter<string | ReadOperation> {
   readonly #pool: pg.Pool;
   #closing?: Promise<void>;
-  constructor(connection: ConnectorConfig['connection']) {
+  constructor(connection: ConnectorConfig['connection'], private readonly observer?: QueryObserver) {
     if (connection.driver !== 'postgres') throw new Error('This installation supports only the PostgreSQL adapter');
     const endpoint = connection.endpoint;
     try {
@@ -79,9 +82,19 @@ export class PostgresAdapter implements DatabaseAdapter<string> {
   introspect(): Promise<CatalogTable[]> {
     return this.#use(readCatalog);
   }
-  execute(plan: ParameterizedPlan<string>): Promise<ResultRow[]> {
+  execute(plan: ParameterizedPlan<string | ReadOperation>): Promise<ResultRow[]> {
     return this.#use(async client => {
-      const statement = { text: plan.operation, values: [...plan.parameters], queryMode: 'extended' };
+      const text = typeof plan.operation === 'string' ? plan.operation : renderRead(plan.operation);
+      const statement = { text, values: [...plan.parameters], queryMode: 'extended' };
+      if (typeof plan.operation !== 'string') {
+        for (const predicate of plan.operation.predicates) {
+          if (predicate.op === 'contains') {
+            const i = predicate.slots[0] - 1;
+            statement.values[i] = '%' + String(statement.values[i]).replace(/[!%_]/g, '!$&') + '%';
+          }
+        }
+      }
+      this.observer?.(statement.text, [...statement.values]);
       const result = await client.query<ResultRow>(statement);
       return result.rows;
     });
