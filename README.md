@@ -27,5 +27,13 @@ The test suite connects over TCP using the read-only password. The [implementati
     docker exec -i dbc-postgres psql -U postgres -d fieldops < db/perf/seed-perf.sql
 
 ## Config
-`config/*.json` follows the Client configuration table in the template. The exact JSON shapes here
-are a proposal: keep the engine's schema validation in sync with them.
+The server loads the five JSON documents from `./config` before starting MCP. Set
+`DBC_CONFIG_DIR` to use another directory. Relative paths are resolved from the working
+directory. The connection must use `connector_ro` and an `env:NAME` secret reference.
+Validation errors identify the file and JSON path, for example
+`roles.json $.roles.ops.row_filters.job.field: unknown field on job`.
+
+The checked-in files give a complete working example. Fixed-shape objects reject extra
+keys. Each user entry requires a role and can define scalar attributes for row policies.
+A report declares each caller-supplied SQL parameter in `params`. The engine owns
+`:row_limit` and `:user_region_id`.

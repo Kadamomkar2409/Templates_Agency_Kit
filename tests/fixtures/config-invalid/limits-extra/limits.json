@@ -1,0 +1,15 @@
+{
+  "max_rows": 100,
+  "default_rows": 25,
+  "statement_timeout_ms": 5000,
+  "rate_limit_per_user": {
+    "requests": 60,
+    "per_seconds": 60,
+    "extra": 1
+  },
+  "max_filter_values": 50,
+  "query_log": {
+    "enabled": true,
+    "log_filter_values": false
+  }
+}

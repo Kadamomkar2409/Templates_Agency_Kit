@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "customer": {
+      "table": "customers",
+      "primary_key": "id",
+      "description": "Client companies",
+      "fields": {
+        "id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "name": {
+          "type": "string",
+          "filterable": true,
+          "sortable": true
+        },
+        "email": {
+          "type": "string",
+          "filterable": false,
+          "sortable": false
+        },
+        "phone": {
+          "type": "string",
+          "filterable": false,
+          "sortable": false,
+          "masked": "last4"
+        },
+        "region_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "created_at": {
+          "type": "timestamp",
+          "filterable": true,
+          "sortable": true
+        }
+      },
+      "hidden_columns": [
+        "tax_id"
+      ],
+      "relations": {
+        "jobs": {
+          "entity": "job",
+          "local": "id",
+          "remote": "customer_id"
+        },
+        "invoices": {
+          "entity": "invoice",
+          "local": "id",
+          "remote": "customer_id"
+        },
+        "tickets": {
+          "entity": "ticket",
+          "local": "id",
+          "remote": "customer_id"
+        }
+      }
+    },
+    "technician": {
+      "table": "technicians",
+      "primary_key": "id",
+      "description": "Field technicians",
+      "fields": {
+        "id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "name": {
+          "type": "string",
+          "filterable": true,
+          "sortable": true
+        },
+        "email": {
+          "type": "string",
+          "filterable": false,
+          "sortable": false
+        },
+        "region_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        }
+      },
+      "relations": {}
+    },
+    "job": {
+      "table": "jobs",
+      "primary_key": "id",
+      "description": "Service jobs",
+      "fields": {
+        "id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "customer_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "technician_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "region_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "title": {
+          "type": "string",
+          "filterable": true,
+          "sortable": false,
+          "extra": true
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "in_progress",
+            "done",
+            "cancelled"
+          ],
+          "filterable": true,
+          "sortable": true
+        },
+        "due_date": {
+          "type": "date",
+          "filterable": true,
+          "sortable": true
+        },
+        "created_at": {
+          "type": "timestamp",
+          "filterable": true,
+          "sortable": true
+        }
+      },
+      "relations": {
+        "customer": {
+          "entity": "customer",
+          "local": "customer_id",
+          "remote": "id"
+        },
+        "technician": {
+          "entity": "technician",
+          "local": "technician_id",
+          "remote": "id"
+        },
+        "invoices": {
+          "entity": "invoice",
+          "local": "id",
+          "remote": "job_id"
+        }
+      }
+    },
+    "invoice": {
+      "table": "invoices",
+      "primary_key": "id",
+      "description": "Customer invoices",
+      "fields": {
+        "id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "customer_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "job_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "region_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "amount": {
+          "type": "decimal",
+          "filterable": true,
+          "sortable": true
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "paid",
+            "unpaid",
+            "overdue"
+          ],
+          "filterable": true,
+          "sortable": true
+        },
+        "issued_at": {
+          "type": "date",
+          "filterable": true,
+          "sortable": true
+        },
+        "due_at": {
+          "type": "date",
+          "filterable": true,
+          "sortable": true
+        }
+      },
+      "relations": {
+        "customer": {
+          "entity": "customer",
+          "local": "customer_id",
+          "remote": "id"
+        },
+        "job": {
+          "entity": "job",
+          "local": "job_id",
+          "remote": "id"
+        }
+      }
+    },
+    "ticket": {
+      "table": "tickets",
+      "primary_key": "id",
+      "description": "Support tickets",
+      "fields": {
+        "id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "customer_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "technician_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "region_id": {
+          "type": "integer",
+          "filterable": true,
+          "sortable": true
+        },
+        "subject": {
+          "type": "string",
+          "filterable": true,
+          "sortable": false
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "open",
+            "pending",
+            "closed"
+          ],
+          "filterable": true,
+          "sortable": true
+        },
+        "priority": {
+          "type": "enum",
+          "values": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "filterable": true,
+          "sortable": true
+        },
+        "opened_at": {
+          "type": "timestamp",
+          "filterable": true,
+          "sortable": true
+        }
+      },
+      "relations": {
+        "customer": {
+          "entity": "customer",
+          "local": "customer_id",
+          "remote": "id"
+        },
+        "technician": {
+          "entity": "technician",
+          "local": "technician_id",
+          "remote": "id"
+        }
+      }
+    }
+  }
+}

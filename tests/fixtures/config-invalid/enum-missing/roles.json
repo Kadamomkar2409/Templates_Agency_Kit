@@ -1,0 +1,38 @@
+{
+  "users": {
+    "admin@fieldops.example":    { "role": "admin" },
+    "finance@fieldops.example":  { "role": "finance" },
+    "ops.east@fieldops.example": { "role": "ops", "region_id": 1 },
+    "ops.west@fieldops.example": { "role": "ops", "region_id": 2 },
+    "support@fieldops.example":  { "role": "support" }
+  },
+  "roles": {
+    "admin": {
+      "entities": ["customer","technician","job","invoice","ticket"],
+      "row_filters": {},
+      "hidden_fields": {},
+      "unmask": ["customer.phone"]
+    },
+    "finance": {
+      "entities": ["customer","invoice","job"],
+      "row_filters": {},
+      "hidden_fields": { "customer": ["phone"] }
+    },
+    "ops": {
+      "entities": ["customer","technician","job","ticket"],
+      "row_filters": {
+        "customer":   { "field": "region_id", "equals": "$user.region_id" },
+        "technician": { "field": "region_id", "equals": "$user.region_id" },
+        "job":        { "field": "region_id", "equals": "$user.region_id" },
+        "ticket":     { "field": "region_id", "equals": "$user.region_id" }
+      },
+      "hidden_fields": {}
+    },
+    "support": {
+      "entities": ["customer","ticket"],
+      "row_filters": {},
+      "hidden_fields": { "customer": ["created_at"] }
+    }
+  },
+  "default_role": null
+}

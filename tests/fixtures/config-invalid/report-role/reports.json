@@ -1,0 +1,61 @@
+{
+  "reports": {
+    "overdue_jobs": {
+      "description": "Jobs past their due date that are not done or cancelled, optionally for one customer.",
+      "allowed_roles": [
+        "missing",
+        "ops"
+      ],
+      "entities_touched": [
+        "job",
+        "customer"
+      ],
+      "params": {
+        "customer_name": {
+          "type": "string",
+          "required": false,
+          "max_length": 100
+        }
+      },
+      "sql": "SELECT j.id, c.name AS customer, j.title, j.status, j.due_date, (current_date - j.due_date) AS days_overdue FROM jobs j JOIN customers c ON c.id = j.customer_id WHERE j.due_date < current_date AND j.status IN ('open','in_progress') AND (:customer_name IS NULL OR c.name ILIKE '%' || :customer_name || '%') AND (:user_region_id IS NULL OR j.region_id = :user_region_id) ORDER BY j.due_date ASC LIMIT :row_limit"
+    },
+    "unpaid_invoices_over": {
+      "description": "Unpaid or overdue invoices above a minimum amount, newest first.",
+      "allowed_roles": [
+        "admin",
+        "finance"
+      ],
+      "entities_touched": [
+        "invoice",
+        "customer"
+      ],
+      "params": {
+        "min_amount": {
+          "type": "decimal",
+          "required": true,
+          "min": 0
+        }
+      },
+      "sql": "SELECT i.id, c.name AS customer, i.amount, i.status, i.issued_at, i.due_at FROM invoices i JOIN customers c ON c.id = i.customer_id WHERE i.status IN ('unpaid','overdue') AND i.amount > :min_amount ORDER BY i.issued_at DESC LIMIT :row_limit"
+    },
+    "open_tickets_per_technician": {
+      "description": "Count of open tickets per technician opened on or after a given date.",
+      "allowed_roles": [
+        "admin",
+        "ops"
+      ],
+      "entities_touched": [
+        "ticket",
+        "technician"
+      ],
+      "params": {
+        "since": {
+          "type": "date",
+          "required": true
+        }
+      },
+      "sql": "SELECT t.name AS technician, count(*) AS open_tickets FROM tickets k JOIN technicians t ON t.id = k.technician_id WHERE k.status = 'open' AND k.opened_at >= :since AND (:user_region_id IS NULL OR k.region_id = :user_region_id) GROUP BY t.name ORDER BY open_tickets DESC LIMIT :row_limit"
+    }
+  },
+  "_notes": "Named placeholders (:name) are bound as parameters by the engine, never string-concatenated. :user_region_id (NULL for unrestricted roles) and :row_limit are engine-provided."
+}

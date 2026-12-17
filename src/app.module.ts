@@ -1,4 +1,5 @@
 import { ConfigModule, McpApp, Module } from '@nitrostack/core';
+import { CONNECTOR_CONFIG, loadConfig } from './config/loader.js';
 
 @McpApp({
   module: AppModule,
@@ -7,5 +8,6 @@ import { ConfigModule, McpApp, Module } from '@nitrostack/core';
 @Module({
   name: 'app',
   imports: [ConfigModule.forRoot()],
+  providers: [{ provide: CONNECTOR_CONFIG, useValue: loadConfig() }],
 })
 export class AppModule {}
