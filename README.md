@@ -59,3 +59,7 @@ TLS verifies the server certificate and hostname by default. The PostgreSQL adap
 The command needs the connection document and its URI. If the config directory already contains an entity map, the draft uses its aliases, hidden columns and masks. It discovers table names, supported field types, single-column keys and foreign-key joins. Filter and sort flags require a usable leading B-tree key. Review the warnings for sensitive names, missing indexes, keyless tables and large tables with likely unindexed filters. Unsupported columns, keys and joins are identified for review. The current entity format requires one primary-key field.
 
 Review the draft alongside the client's roles and reports, then remove fields and tables the client should not expose. An existing destination is protected, including the active `config/entities.json`. Pass `--force` only for an intentional replacement.
+
+## Hosting (not covered in this build)
+
+The server runs locally. A future host would need a Node.js runtime, network access to the database, an HTTPS endpoint and an OAuth identity provider for remote clients. NitroCloud was intentionally not used.

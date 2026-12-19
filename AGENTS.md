@@ -16,7 +16,7 @@ connection.json, entities.json, roles.json, reports.json, limits.json.
 4. Role entity, row and field restrictions are enforced in the query builder, not in prompts or tool descriptions.
 5. Results above the row limit return truncated=true plus a cursor.
 6. Secrets come from environment variables; never commit .env or print secrets in logs.
-7. Use the NitroStack conventions already present in this repo or its docs/package for tools, MCP Apps components, Studio testing and NitroCloud deploy. Do NOT invent NitroStack APIs from memory: read the installed package, its docs and the existing examples first.
+7. Use the NitroStack SDK (@nitrostack/core) conventions already present in this repo or its docs for tools, MCP Apps components and OAuth, and NitroStack Studio for local testing. Do NOT use NitroCloud or any other hosted NitroStack product. This build is developed and verified locally only; nothing is deployed. Do NOT invent NitroStack APIs from memory: read the installed package, its docs and the existing examples first.
 
 ## WORKFLOW RULES
 - Work autonomously. Do not ask me questions. When a decision is needed, choose the safest reasonable option and record it in docs/DECISIONS.md (decision, alternatives, reason).
@@ -28,6 +28,7 @@ connection.json, entities.json, roles.json, reports.json, limits.json.
 - GIT: Never commit .env, secrets, node_modules, PDFs or build output. After each step, commit with a message "feat(step-N): <summary>" and run `git push origin main`. If the push fails, report the exact error and stop; do not try workarounds like force-pushing, rewriting history, or changing remotes.
 - ENVIRONMENT: Windows with PowerShell 5.1. Do NOT chain commands with &&; run them separately or use `;`. The project path contains a space (E:\Nitrostack\T5 Templates_Agency_Kit), so always quote paths. Docker Desktop is the Docker runtime. Use cross-platform npm scripts (no bash-only commands) so the project also works on Linux and CI.
 - REFERENCE: PRD.md in the repo root (local only, never committed) is the source of truth. Every step must stay inside its scope: In/Out lists, the six tools, the five config files, access rules, UI components, build steps, acceptance tests and pilot metrics. If a decision conflicts with the PRD, the PRD wins and the conflict is recorded in docs/DECISIONS.md. After every step, update docs/PRD_TRACEABILITY.md.
+- SCOPE (owner decision, overrides PRD.md where they conflict): no deployment work. Where the PRD mentions NitroCloud, hosting or deployment, mark the requirement "out of scope (owner decision)" in docs/PRD_TRACEABILITY.md, record it in docs/DECISIONS.md, and keep a short note in the README for later.
 
 ## DEFINITION OF DONE (the project)
 Acceptance tests, all automated except where marked manual:

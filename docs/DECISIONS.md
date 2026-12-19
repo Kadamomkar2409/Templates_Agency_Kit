@@ -59,3 +59,11 @@
 | Use NULLS LAST in both directions and append the primary key in the final sort direction. Default to ascending primary key. Require an explicitly supplied primary key to be last. | Offset pages or PostgreSQL's direction-dependent default NULL ordering. | Lexicographic continuation can advance within equal and null groups. Preserve exact database sort keys as text internally so timestamps retain microseconds and decimals retain precision. Pages reflect the database at each read. |
 | Authenticate the cursor with HMAC-SHA256 and a separate environment key. Bind caller, role, entity, effective predicates, order and projection, with a 24-hour expiry. | Accept a client-provided last ID or reuse the database password. | A continuation must belong to its originating query and caller. Treat the token as opaque in clients. It is signed, contains sort-key values and provides no encryption. Rotating the secret invalidates existing tokens. |
 | Use a real, temporary PostgreSQL view for the NULL and microsecond invoice tests. | Alter rows in the shared seed. | All 600 seed invoices have populated job IDs. The view retains their IDs and lets the suite traverse equal values and actual NULLs at multiple page boundaries. |
+
+## Local-only scope (owner decision)
+
+The deliverable is a local development build using the NitroStack SDK (`@nitrostack/core`) and NitroStack Studio. The owner considered deploying to NitroCloud and using another host. Both alternatives would add public endpoint provisioning and deployment work outside this deliverable.
+
+This decision overrides conflicting PRD requirements. Deployment-hour measurement, fixed outbound IP or tunnel evaluation, and residency sign-off for a hosted rollout are out of scope. The README retains hosting prerequisites for future reference.
+
+Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude Desktop and NitroStack Studio as the local verification surfaces. The ChatGPT portion remains unverified because this build has no public HTTPS endpoint.

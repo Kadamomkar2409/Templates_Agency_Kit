@@ -4,6 +4,10 @@ This audit covers the repository through project step 3a. Build numbers below re
 
 A **done** configuration row means the startup loader validates the contract. Runtime enforcement has its own rows. For exclusions, **done** describes the current connector surface as inspected at this revision. **Manual** identifies a check or record that requires a person. “not yet” in the evidence column means there is no automated proof of the full requirement. Where a test covers only part of a requirement, the notes identify that boundary.
 
+**Status counts (62 requirements)**  done (16), in progress (26), not started (14), manual (2), manual, partial: local only (1), out of scope (owner decision) (3).
+
+The client-verification note for acceptance test 5 is owner-supplied. No manual session evidence was added in this documentation change.
+
 ## Supported databases and client setup
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
@@ -89,7 +93,7 @@ A **done** configuration row means the startup loader validates the contract. Ru
 | 3. Enforce row restrictions and field masking | `src/access/context.ts`, `src/query/records.ts` | `tests/integration/record-queries.test.ts` - `search and lookup enforce hand-built scope, projection and masking in executed SQL` | in progress | Enforcement accepts a resolved context. Policy derivation is pending. |
 | 4. Connect OAuth sign-in to role resolution | `config/roles.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: user-role` | in progress | Only static role references are verified. |
 | 5. Build MCP Apps table and detail views | not yet | not yet | not started | Both UI routes remain to be implemented. |
-| 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Local tests run against real Postgres. Studio cases and CI runs remain. |
+| 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Use real Postgres and run the repeatable checks locally. Studio cases remain pending. |
 | 7. Deliver client setup and operational documentation | `README.md`, `docs/PLAN.md` | not yet | in progress | Bootstrap, URI configuration and draft generation are documented. Client runbook, planned metrics command and onboarding trial remain. |
 
 ## Acceptance checks
@@ -100,7 +104,7 @@ A **done** configuration row means the startup loader validates the contract. Ru
 | Prove hostile filter values leave the executed query structure intact | `src/adapters/postgres/adapter.ts`, `src/query/records.ts` | `tests/integration/record-queries.test.ts` - `hostile values retain identical SQL and hostile identifiers never reach PostgreSQL` | in progress | Search has driver-boundary evidence for 32 hostile strings in values and identifiers. Other filter-bearing tools remain. |
 | Verify an over-limit result produces a continuation cursor and a true truncation flag | `src/query/records.ts`, `src/query/cursor.ts` | `tests/integration/record-queries.test.ts` - `lookahead distinguishes one fewer, exactly the limit and one extra` | done | Search checks the exact boundary and signs a cursor using the last returned row. |
 | Measure p95 below three seconds on an indexed table of one million rows | `db/perf/seed-perf.sql` | not yet | in progress | The seed adds one million invoices to the existing rows. Record actual cardinality, indexes and timings in the benchmark. |
-| Verify a custom connector session in each of Claude and ChatGPT | not yet | not yet | manual | Record the two client runs in docs/MANUAL_TESTS.md when available. |
+| Verify a custom connector session in each of Claude and ChatGPT | not yet | not yet | manual, partial: local only | verified locally in Claude Desktop and NitroStack Studio; ChatGPT needs a public HTTPS endpoint, not set up in this development-only build |
 | Time an independent engineer configuring client two in under four hours | not yet | not yet | manual | Use only the JSON configuration and README. Record elapsed time and friction. |
 
 ## Pilot measurements
@@ -109,14 +113,14 @@ A **done** configuration row means the startup loader validates the contract. Ru
 | --- | --- | --- | --- | --- |
 | Measure weekly adoption as distinct active users divided by licensed seats | not yet | not yet | not started | Planned metrics command in PLAN.md. Combine weekly log identities with the client seat count. |
 | Measure query volume per active user | not yet | not yet | not started | The planned metrics command divides weekly successful queries by weekly distinct active users. |
-| Record engineer time spent deploying a client | not yet | not yet | manual | Capture engineer-hours in the rollout record. |
+| Record engineer time spent deploying a client | not yet | not yet | out of scope (owner decision) | A local development deliverable has no deployment hours to measure. |
 | Track operational incidents during the pilot | not yet | not yet | manual | The planned metrics output groups failed calls for triage. An operator records confirmed incidents. |
 
 ## Risks and follow-up
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Confirm a viable private route from NitroCloud to the client database | not yet | not yet | manual | Ask the mentor to confirm fixed egress IP or tunnel support before a quote. |
+| Confirm a viable private route from NitroCloud to the client database | not yet | not yet | out of scope (owner decision) | Fixed outbound IP and tunnel feasibility are deferred until hosting is reconsidered. |
 | Identify slow filters on large data sets | `src/adapters/postgres/catalog.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `warns about a large analyzed table with no key or filter index` | in progress | Verified against an analyzed 501,000-row fixture. Other driver warnings and the latency benchmark remain. |
 | Handle demand for ad hoc SQL through an engineer-reviewed report catalog | `config/reports.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: report-placeholder` | in progress | Catalog support exists. The report tool and operational intake process remain. |
-| Obtain client agreement on where host models process returned data | not yet | not yet | manual | Collect written acceptance in the deployment runbook before rollout. |
+| Obtain client agreement on where host models process returned data | not yet | not yet | out of scope (owner decision) | Written residency acceptance for a hosted rollout is deferred. Local test data still requires appropriate handling. |
