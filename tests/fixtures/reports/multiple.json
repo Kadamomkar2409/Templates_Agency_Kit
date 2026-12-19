@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "multiple": {
+      "description": "multiple",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "SELECT id FROM jobs; SELECT 1"
+    }
+  }
+}

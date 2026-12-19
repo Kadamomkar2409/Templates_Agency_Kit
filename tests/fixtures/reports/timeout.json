@@ -1,0 +1,13 @@
+{
+  "reports": {
+    "timeout": {
+      "description": "timeout",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [],
+      "params": {},
+      "sql": "SELECT pg_sleep(1) AS slept"
+    }
+  }
+}

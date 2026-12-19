@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "unexposed": {
+      "description": "unexposed",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "SELECT id FROM regions"
+    }
+  }
+}

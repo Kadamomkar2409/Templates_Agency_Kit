@@ -42,7 +42,9 @@ Validation errors identify the file and JSON path, for example
 The checked-in files give a complete working example. Fixed-shape objects reject extra
 keys. Each user entry requires a role and can define scalar attributes for row policies.
 A report declares each caller-supplied SQL parameter in `params`. The engine owns
-`:row_limit` and `:user_region_id`.
+`:row_limit` and `:user_region_id`. Reports return up to `limits.max_rows` and use one extra row to detect truncation. The region is NULL for unrestricted reads. Use it to scope every protected table, including joins.
+
+Report SQL is engineer-reviewed code. Before enabling a report, review its joins, aliases, functions, and predicates for every allowed role. Startup checks statement tokens, compares the PostgreSQL plan with the declared tables, and inspects output names for restricted fields. These checks provide a safety net. They cannot prove that a predicate enforces the intended scope or that an alias or expression preserves field confidentiality.
 
 ## Connect a PostgreSQL database
 

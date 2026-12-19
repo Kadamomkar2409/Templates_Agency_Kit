@@ -81,3 +81,10 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | --- | --- | --- |
 | Resolve the exact configured email once per local stdio process. An absent or unknown email has an empty allowlist even with a default role. Refuse a production dev identity. | Use a fallback role or accept an email in tool arguments | Tool inputs cannot choose another identity. OAuth will supply verified identity in a later step. |
 | Describe joins by alias and target entity. Advertise filtering and sorting only for visible, unmasked fields with those capabilities. | Return raw table and join definitions | Discovery reflects what the caller can query without disclosing internal columns. |
+
+## Step 3c decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Treat report SQL as engineer-reviewed code. Startup checks provide a safety net and cannot prove authorization. | Infer policy from a plan and output names alone | Engineers must review aliases, predicates, functions and joined rows for each allowed role. |
+| Bind typed positional values and cap reports at `limits.max_rows` with one lookahead row in an outer query. | Depend on each report author to apply the ceiling | Reports have no caller limit. The outer cap also bounds reports without an inner LIMIT. |

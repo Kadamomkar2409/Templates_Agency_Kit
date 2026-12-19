@@ -1,0 +1,19 @@
+{
+  "reports": {
+    "echo": {
+      "description": "echo",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [],
+      "params": {
+        "phrase": {
+          "type": "string",
+          "required": true,
+          "max_length": 20000
+        }
+      },
+      "sql": "SELECT :phrase AS echoed"
+    }
+  }
+}

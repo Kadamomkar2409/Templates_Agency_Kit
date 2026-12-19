@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "hidden": {
+      "description": "hidden",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "customer"
+      ],
+      "params": {},
+      "sql": "SELECT tax_id FROM customers"
+    }
+  }
+}

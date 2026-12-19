@@ -1,0 +1,13 @@
+{
+  "reports": {
+    "literal": {
+      "description": "literal",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [],
+      "params": {},
+      "sql": "/* UPDATE */ SELECT 'DROP; DELETE' AS label -- CALL"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "masked": {
+      "description": "masked",
+      "allowed_roles": [
+        "ops"
+      ],
+      "entities_touched": [
+        "customer"
+      ],
+      "params": {},
+      "sql": "SELECT phone FROM customers WHERE region_id = :user_region_id"
+    }
+  }
+}

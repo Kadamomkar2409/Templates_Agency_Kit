@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "code_word": {
+      "description": "code_word",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "WITH removed AS (DELETE FROM jobs RETURNING id) SELECT id FROM removed"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "delete": {
+      "description": "delete",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "DELETE FROM jobs"
+    }
+  }
+}

@@ -11,7 +11,6 @@ export function resolveAccess(config: ConnectorConfig, email: string): AccessCon
   const role = roles[user.role];
   const allowedEntities = role.entities;
   for (const name of allowedEntities) {
-    const entity = config.entities.entities[name];
     const policy = role.row_filters[name];
     if (policy) {
       let equals = policy.equals;
@@ -22,10 +21,19 @@ export function resolveAccess(config: ConnectorConfig, email: string): AccessCon
       }
       rowFilters[name] = [{ field: policy.field, equals }];
     }
-    hiddenFields[name] = [...(entity.hidden_columns ?? []), ...(role.hidden_fields[name] ?? [])];
-    maskedFields[name] = Object.fromEntries(Object.entries(entity.fields)
-      .flatMap(([field, spec]) => spec.masked && !role.unmask?.includes(name + '.' + field)
-        ? [[field, spec.masked]] : []));
+    const fields = roleFieldAccess(config, user.role, name);
+    hiddenFields[name] = fields.hidden;
+    maskedFields[name] = fields.masked;
   }
   return { callerId: email, role: user.role, allowedEntities, rowFilters, hiddenFields, maskedFields };
+}
+
+export function roleFieldAccess(config: ConnectorConfig, roleName: string, name: string) {
+  const entity = config.entities.entities[name];
+  const role = config.roles.roles[roleName];
+  const hidden = [...(entity.hidden_columns ?? []), ...(role.hidden_fields[name] ?? [])];
+  const masked = Object.fromEntries(Object.entries(entity.fields)
+    .flatMap(([field, spec]) => spec.masked && !role.unmask?.includes(name + '.' + field)
+      ? [[field, spec.masked] as const] : []));
+  return { hidden, masked };
 }

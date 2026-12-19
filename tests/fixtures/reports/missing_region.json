@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "missing_region": {
+      "description": "missing_region",
+      "allowed_roles": [
+        "ops"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "SELECT id FROM jobs"
+    }
+  }
+}

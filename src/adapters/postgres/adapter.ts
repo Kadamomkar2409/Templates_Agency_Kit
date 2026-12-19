@@ -82,6 +82,21 @@ export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation
   introspect(): Promise<CatalogTable[]> {
     return this.#use(readCatalog);
   }
+  readReport(text: string, parameters: readonly BoundValue[]) {
+    return this.#use(async client => {
+      await client.query('BEGIN READ ONLY');
+      try {
+        const statement = { text, values: [...parameters], queryMode: 'extended' };
+        this.observer?.(text, parameters);
+        const result = await client.query<ResultRow>(statement);
+        await client.query('COMMIT');
+        return { columns: result.fields.map(field => field.name), rows: result.rows };
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      }
+    });
+  }
   execute(plan: ParameterizedPlan<string | RecordOperation>): Promise<ResultRow[]> {
     return this.#use(async client => {
       const op = plan.operation;

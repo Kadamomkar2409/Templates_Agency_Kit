@@ -5,7 +5,7 @@ export interface SqlPlaceholder {
 }
 
 // Offsets are UTF-16 indices, with an exclusive end, suitable for String.slice.
-export function tokenizePlaceholders(sql: string): SqlPlaceholder[] {
+export function tokenizePlaceholders(sql: string, onCode?: (token: string) => void): SqlPlaceholder[] {
   const tokens: SqlPlaceholder[] = [];
   const name = /[A-Za-z_][A-Za-z0-9_]*/y;
   const word = /[A-Za-z_\u0080-\uFFFF][A-Za-z0-9_$\u0080-\uFFFF]*/y;
@@ -45,8 +45,10 @@ export function tokenizePlaceholders(sql: string): SqlPlaceholder[] {
       }
       if (depth) throw new Error('unterminated SQL comment');
     } else if (sql.startsWith('::', i)) {
+      onCode?.('::');
       i += 2;
     } else if (sql[i] === ':') {
+      onCode?.(':');
       const start = i++;
       name.lastIndex = i;
       const match = name.exec(sql);
@@ -55,8 +57,11 @@ export function tokenizePlaceholders(sql: string): SqlPlaceholder[] {
         tokens.push({ name: match[0], start, end: i });
       }
     } else if (sql[i] === "'" || sql[i] === '"') {
+      onCode?.(sql[i]);
       skipQuoted(sql[i], false);
     } else if (sql[i] === '$') {
+      onCode?.(sql[i]);
+      if (onCode && /[0-9]/.test(sql[i + 1] ?? '')) throw new Error('use named parameters');
       dollarTag.lastIndex = i;
       const tag = dollarTag.exec(sql);
       if (!tag) {
@@ -70,9 +75,11 @@ export function tokenizePlaceholders(sql: string): SqlPlaceholder[] {
       word.lastIndex = i;
       const identifier = word.exec(sql);
       if (!identifier) {
+        if (!/\s/.test(sql[i])) onCode?.(sql[i]);
         i++;
         continue;
       }
+      onCode?.(identifier[0]);
       i = word.lastIndex;
       if (identifier[0].toLowerCase() === 'e' && sql[i] === "'") skipQuoted("'", true);
     }

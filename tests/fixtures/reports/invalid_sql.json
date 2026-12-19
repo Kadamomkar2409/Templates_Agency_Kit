@@ -1,0 +1,15 @@
+{
+  "reports": {
+    "invalid_sql": {
+      "description": "invalid_sql",
+      "allowed_roles": [
+        "admin"
+      ],
+      "entities_touched": [
+        "job"
+      ],
+      "params": {},
+      "sql": "SELECT missing_field FROM jobs"
+    }
+  }
+}
