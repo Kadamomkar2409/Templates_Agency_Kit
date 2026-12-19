@@ -67,3 +67,10 @@ The deliverable is a local development build using the NitroStack SDK (`@nitrost
 This decision overrides conflicting PRD requirements. Deployment-hour measurement, fixed outbound IP or tunnel evaluation, and residency sign-off for a hosted rollout are out of scope. The README retains hosting prerequisites for future reference.
 
 Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude Desktop and NitroStack Studio as the local verification surfaces. The ChatGPT portion remains unverified because this build has no public HTTPS endpoint.
+
+## Step 3b decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Return up to ten rows per allowed join, ordered by target primary key. Fetch eleven to determine truncation. | Unbounded expansion or nested pagination | A single lookup has predictable fan-out and reports incomplete collections. |
+| Support min and max alongside the PRD's count, sum and average, per step 3b. Return PostgreSQL numeric sums and averages as decimal strings. | Limit the metric list or convert to JavaScript numbers | The step explicitly requires extrema and exact decimal results. |

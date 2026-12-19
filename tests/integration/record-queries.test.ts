@@ -129,7 +129,7 @@ test('is_null finds real NULL values and masked keys cannot drive caller predica
   assert.equal(result.truncated, true);
   const context = {...full, maskedFields:{ invoice:{ status:'redact' as const } }};
   const record = await queries.getRecord(context, {entity:'invoice',id:1}, ['status']);
-  assert.deepEqual(record, {status:'[redacted]'});
+  assert.deepEqual(record.record, {status:'[redacted]'});
   const count = statements.length;
   await assert.rejects(queries.searchRecords(context,{entity:'invoice',filters:[{field:'status',op:'eq',value:'paid'}]}), /Masked field/);
   await assert.rejects(queries.searchRecords(context,{entity:'invoice',sort:[{field:'status',direction:'desc'}]}), /Masked field/);
@@ -184,7 +184,7 @@ test('search and lookup enforce hand-built scope, projection and masking in exec
   const projection = observed.sql.split(' FROM ')[0];
   assert.doesNotMatch(projection, /email|region_id|tax_id/);
   const existing = await queries.getRecord(restricted,{entity:'customer',id:'1'});
-  assert.deepEqual(existing,page.rows[0]);
+  assert.deepEqual(existing.record,page.rows[0]);
   assert.match(statements.at(-1)!.sql, /WHERE "region_id" IS NOT DISTINCT FROM \$1 AND "id" = \$2/);
   for (const id of [2,99999]) await assert.rejects(queries.getRecord(restricted,{entity:'customer',id}), {message:'Record not found'});
   const count = statements.length;

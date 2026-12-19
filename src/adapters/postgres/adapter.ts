@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import type { ConnectorConfig } from '../../config/loader.js';
 import type { BoundValue, ParameterizedPlan, ResultRow } from '../../query/plan.js';
-import type { ReadOperation } from '../../query/read-plan.js';
-import { renderRead } from './read-sql.js';
+import type { RecordOperation } from '../../query/read-plan.js';
+import { renderAggregate, renderRead } from './read-sql.js';
 import type { CatalogTable, DatabaseAdapter } from '../database-adapter.js';
 import { readCatalog } from './catalog.js';
 import { DatabaseAccessError, verifySession } from './permissions.js';
 
 type QueryObserver = (sql: string, parameters: readonly BoundValue[]) => void;
-export class PostgresAdapter implements DatabaseAdapter<string | ReadOperation> {
+export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation> {
   readonly #pool: pg.Pool;
   #closing?: Promise<void>;
   constructor(connection: ConnectorConfig['connection'], private readonly observer?: QueryObserver) {
@@ -82,9 +82,10 @@ export class PostgresAdapter implements DatabaseAdapter<string | ReadOperation> 
   introspect(): Promise<CatalogTable[]> {
     return this.#use(readCatalog);
   }
-  execute(plan: ParameterizedPlan<string | ReadOperation>): Promise<ResultRow[]> {
+  execute(plan: ParameterizedPlan<string | RecordOperation>): Promise<ResultRow[]> {
     return this.#use(async client => {
-      const text = typeof plan.operation === 'string' ? plan.operation : renderRead(plan.operation);
+      const op = plan.operation;
+      const text = typeof op === 'string' ? op : 'metric' in op ? renderAggregate(op) : renderRead(op);
       const statement = { text, values: [...plan.parameters], queryMode: 'extended' };
       if (typeof plan.operation !== 'string') {
         for (const predicate of plan.operation.predicates) {

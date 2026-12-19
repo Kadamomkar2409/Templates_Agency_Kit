@@ -19,6 +19,7 @@ connection.json, entities.json, roles.json, reports.json, limits.json.
 7. Use the NitroStack SDK (@nitrostack/core) conventions already present in this repo or its docs for tools, MCP Apps components and OAuth, and NitroStack Studio for local testing. Do NOT use NitroCloud or any other hosted NitroStack product. This build is developed and verified locally only; nothing is deployed. Do NOT invent NitroStack APIs from memory: read the installed package, its docs and the existing examples first.
 
 ## WORKFLOW RULES
+- EFFICIENCY: read only files relevant to the step; don't re-read files you just wrote; while developing run targeted tests only; run the full suite, lint, typecheck and build ONCE at the end, with a concise test reporter (summary plus failures only); no narration, never print file contents; edit traceability, PLAN and DECISIONS with short row-level edits; final report max 12 lines.
 - Work autonomously. Do not ask me questions. When a decision is needed, choose the safest reasonable option and record it in docs/DECISIONS.md (decision, alternatives, reason).
 - Work on the CURRENT STEP only. Do not start later steps.
 - Write the tests first or alongside the code. A step is done only when its tests pass when you run them yourself.

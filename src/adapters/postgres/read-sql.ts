@@ -1,4 +1,4 @@
-import type { ReadOperation } from '../../query/read-plan.js';
+import type { AggregateOperation, ReadOperation } from '../../query/read-plan.js';
 
 const quote = (id: string) => '"' + id.replaceAll('"', '""') + '"';
 const slot = (index: number) => '$' + index;
@@ -39,16 +39,39 @@ export function renderRead(read: ReadOperation): string {
     const value = mask === 'last4' ? `'****' || right(${col}::text, 4)` : "'[redacted]'";
     return `CASE WHEN ${col} IS NOT NULL THEN ${value} END AS ${col}`;
   });
-  if (read.order.length) {
+  if (read.order.length && !read.parent) {
     // Preserve exact numeric and sub-millisecond timestamp keys across driver decoding.
     columns.push(`ARRAY[${read.order.map(o => quote(o.field) + '::text').join(', ')}] AS "$cursor"`);
   }
   const parts = [`SELECT ${columns.join(', ')} FROM "public".${quote(read.table)}`];
   const conditions = read.predicates.map(predicate);
+  if (read.parent) {
+    const p = read.parent;
+    const parentQuery = `SELECT ${quote(p.local)} FROM "public".${quote(p.table)} WHERE ${p.predicates.map(predicate).join(' AND ')}`;
+    conditions.push(`${quote(p.remote)} = (${parentQuery})`);
+  }
   if (read.after) conditions.push(continuation(read.order, read.after));
   if (conditions.length) parts.push('WHERE ' + conditions.join(' AND '));
   if (read.order.length) parts.push('ORDER BY ' + read.order.map(o =>
     quote(o.field) + (o.direction === 'asc' ? ' ASC' : ' DESC') + ' NULLS LAST').join(', '));
   parts.push('LIMIT ' + slot(read.limitSlot));
+  return parts.join(' ');
+}
+
+export function renderAggregate(plan: AggregateOperation): string {
+  const keys = plan.groupBy.map(quote);
+  const metric = plan.metric;
+  const field = metric.field === undefined ? '*' : quote(metric.field);
+  const exact = metric.op === 'sum' || metric.op === 'avg';
+  const functions = { count: 'COUNT', sum: 'SUM', avg: 'AVG', min: 'MIN', max: 'MAX' };
+  const value = functions[metric.op] + '(' + field + (exact ? '::numeric' : '') + ')' + (exact ? '::text' : '');
+  const projection = [...keys, value + ' AS "$value"'].join(', ');
+  const parts = [`SELECT ${projection} FROM "public".${quote(plan.table)}`];
+  if (plan.predicates.length) parts.push('WHERE ' + plan.predicates.map(predicate).join(' AND '));
+  if (keys.length) {
+    parts.push('GROUP BY ' + keys.join(', '));
+    parts.push('ORDER BY ' + keys.map(key => key + ' ASC NULLS LAST').join(', '));
+  }
+  parts.push('LIMIT ' + slot(plan.limitSlot));
   return parts.join(' ');
 }
