@@ -1,6 +1,8 @@
+import { canonicalEmail } from '../../access/email.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseAccessError } from '../../adapters/postgres/permissions.js';
+import { resolveAccess } from '../../access/resolver.js';
 import type { AccessContext } from '../../access/context.js';
 import type { ConnectorConfig } from '../../config/loader.js';
 import type { z } from 'zod';
@@ -19,6 +21,7 @@ function rowCount(result: Outcome) {
 }
 
 const messages = {
+  ACCESS_DENIED: 'Access denied',
   RATE_LIMIT: 'Rate limit exceeded',
   UNAVAILABLE_ENTITY: 'Unknown or unavailable entity',
   UNAVAILABLE_REPORT: 'Unknown or unavailable report',
@@ -31,6 +34,7 @@ function errorCode(error: unknown): keyof typeof messages {
   if (!(error instanceof Error) || error instanceof DatabaseAccessError) return 'QUERY_FAILED';
   switch (error.message) {
     case 'Unknown or unavailable entity': return 'UNAVAILABLE_ENTITY';
+    case 'Required access attribute is missing': return 'ACCESS_DENIED';
     case 'Unknown report': return 'UNAVAILABLE_REPORT';
     case 'Record not found': return 'NOT_FOUND';
     default: return 'INVALID_REQUEST';
@@ -39,7 +43,7 @@ function errorCode(error: unknown): keyof typeof messages {
 
 export class ToolCalls {
   private readonly windows = new Map<string, number[]>();
-  constructor(private readonly config: ConnectorConfig, private readonly access: AccessContext,
+  constructor(private readonly config: ConnectorConfig, private readonly email: string,
     private readonly path = process.env.DBC_QUERY_LOG ?? './logs/query.log') {
     if (config.limits.query_log.enabled) mkdirSync(dirname(path), { recursive: true });
   }
@@ -75,7 +79,9 @@ export class ToolCalls {
   async run<S extends z.ZodType, R extends Outcome>(tool: string, schema: S, input: unknown,
     handle: (access: AccessContext, args: z.output<S>) => R | Promise<R>): Promise<R> {
     const start = performance.now();
-    const { callerId: user, role } = this.access;
+    const user = canonicalEmail(this.email);
+    const users = this.config.roles.users;
+    const role = Object.hasOwn(users, user) ? users[user].role : '';
     const args: Record<string, unknown> = input && typeof input === 'object' ? Object.fromEntries(Object.entries(input)) : {};
     const entity = typeof args.entity === 'string' && Object.hasOwn(this.config.entities.entities, args.entity) ? args.entity : null;
     const report_id = typeof args.report_id === 'string' && Object.hasOwn(this.config.reports.reports, args.report_id) ? args.report_id : null;
@@ -86,7 +92,7 @@ export class ToolCalls {
         code = 'RATE_LIMIT';
         throw new Error(messages.RATE_LIMIT);
       }
-      const result = await handle(this.access, schema.parse(input));
+      const result = await handle(resolveAccess(this.config, user), schema.parse(input));
       count = rowCount(result);
       return result;
     } catch (error) {

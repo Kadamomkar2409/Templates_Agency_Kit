@@ -1,3 +1,4 @@
+import { canonicalEmail } from '../access/email.js';
 import { z } from 'zod';
 
 const text = z.string().min(1, 'must not be empty');
@@ -47,7 +48,18 @@ const role = z.object({
   unmask: z.array(z.string().regex(/^[A-Za-z_]\w*\.[A-Za-z_]\w*$/, 'must have the form entity.field')).optional(),
 }).strict();
 export const rolesSchema = z.object({
-  users: z.record(z.string().email(), user),
+  users: z.record(z.string().email(), user).transform((users, ctx) => {
+    const normalized: typeof users = {};
+    for (const [email, policy] of Object.entries(users)) {
+      const key = canonicalEmail(email);
+      if (Object.hasOwn(normalized, key)) {
+        ctx.addIssue({ code: 'custom', message: 'duplicate email after lowercase normalization', path: [email] });
+        return z.NEVER;
+      }
+      normalized[key] = policy;
+    }
+    return normalized;
+  }),
   roles: map(role),
   default_role: identifier.nullable(),
 }).strict();

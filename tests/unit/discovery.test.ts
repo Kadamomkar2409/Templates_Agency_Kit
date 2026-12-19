@@ -1,3 +1,4 @@
+import { rolesSchema } from '../../src/config/schemas.js';
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadConfig } from '../../src/config/loader.js';
@@ -55,4 +56,14 @@ test('a missing user attribute denies resolution', () => {
   const email = 'incomplete@fieldops.example';
   const roles = {...config.roles, users:{...config.roles.users,[email]:{role:'ops'}}};
   assert.throws(() => resolveAccess({...config, roles}, email), {message:'Required access attribute is missing'});
+});
+
+test('case variants resolve to one canonical caller and the same scope', () => {
+  assert.deepEqual(resolveAccess(config, 'OPS.EAST@FIELDOPS.EXAMPLE'), resolveAccess(config, 'ops.east@fieldops.example'));
+});
+
+test('configured email keys normalize and case collisions fail before serving', () => {
+  const roles = { ...config.roles, users: { 'OPS.EAST@FIELDOPS.EXAMPLE': config.roles.users['ops.east@fieldops.example'] } };
+  assert.deepEqual(Object.keys(rolesSchema.parse(roles).users), ['ops.east@fieldops.example']);
+  assert.throws(() => rolesSchema.parse({ ...roles, users: { ...config.roles.users, ...roles.users } }), /duplicate email/);
 });

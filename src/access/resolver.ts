@@ -1,7 +1,9 @@
+import { canonicalEmail } from './email.js';
 import type { ConnectorConfig } from '../config/loader.js';
 import type { AccessContext, Mask } from './context.js';
 
 export function resolveAccess(config: ConnectorConfig, email: string): AccessContext {
+  email = canonicalEmail(email);
   const { users, roles } = config.roles;
   const user = Object.hasOwn(users, email) ? users[email] : undefined;
   const rowFilters: Record<string, AccessContext['rowFilters'][string]> = {};
