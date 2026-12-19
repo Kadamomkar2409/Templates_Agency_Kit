@@ -4,4 +4,4 @@ import { AppModule, database } from './app.module.js';
 
 await database.connect();
 const server = await McpApplicationFactory.create(AppModule);
-await server.start();
+await server.start({ transport: 'stdio' });

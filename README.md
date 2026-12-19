@@ -63,3 +63,7 @@ Review the draft alongside the client's roles and reports, then remove fields an
 ## Hosting (not covered in this build)
 
 The server runs locally. A future host would need a Node.js runtime, network access to the database, an HTTPS endpoint and an OAuth identity provider for remote clients. NitroCloud was intentionally not used.
+
+## Local discovery tools
+
+Set `DBC_DEV_USER_EMAIL` in the local `.env` to a configured email such as `support@fieldops.example` and restart the stdio server. An unset or unknown email sees no entities. Remove the variable in production. This development identity is for local stdio and Studio until OAuth is implemented. See [the Studio walkthrough](docs/STUDIO.md).

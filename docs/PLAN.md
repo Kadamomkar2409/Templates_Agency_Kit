@@ -1,6 +1,6 @@
 # Database connector implementation plan
 
-Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. Steps 3a and 3b implement scoped search, lookup with configured joins, and grouped metrics. MySQL, SQL Server, MongoDB, MCP handlers and role resolution remain planned work.
+Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. Steps 3a and 3b implement scoped search, lookup with configured joins, and grouped metrics. Step 4a exposes list_entities and describe_entity over stdio with email-based role resolution. Additional drivers and tool handlers remain planned work.
 
 ```text
 config/                 connection.json, entities.json, roles.json, reports.json, limits.json
@@ -42,7 +42,7 @@ The step 0 PostgreSQL 16 fixture produced the following baseline under the `conn
 
 ## Module boundaries
 
-Project step 3a implements the internal search and primary-key lookup paths. `src/query/records.ts` accepts a mandatory resolved `AccessContext` and builds a `ParameterizedPlan<ReadOperation>`. The PostgreSQL adapter renders the plan and binds its values. Search returns visible rows, column metadata, row count, truncation and a signed continuation token. The unrestricted context factory lives under tests. Step 3b adds scoped aggregation and one ordered, parameterised lookup per permitted join. MCP handlers and identity-to-role resolution remain planned work.
+Project step 3a implements the internal search and primary-key lookup paths. `src/query/records.ts` accepts a mandatory resolved `AccessContext` and builds a `ParameterizedPlan<ReadOperation>`. The PostgreSQL adapter renders the plan and binds its values. Search returns visible rows, column metadata, row count, truncation and a signed continuation token. The unrestricted context factory lives under tests. Step 3b adds scoped aggregation and one ordered, parameterised lookup per permitted join. The discovery handlers in `src/modules/connector/` use the role resolver in `src/access/resolver.ts`. OAuth and the remaining handlers are pending.
 
 Search accepts AND-ed `filters` entries with `field`, `op` and `value`, and ordered `sort` entries with `field` and `direction` (`asc` or `desc`). Omit filters for an unfiltered search. `in` takes a nonempty bounded list, `between` includes both endpoints, and `is_null` defaults to true (false tests for a present value). Internal callers can narrow the projection separately from the five PRD request inputs.
 

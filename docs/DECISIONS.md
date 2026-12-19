@@ -74,3 +74,10 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | --- | --- | --- |
 | Return up to ten rows per allowed join, ordered by target primary key. Fetch eleven to determine truncation. | Unbounded expansion or nested pagination | A single lookup has predictable fan-out and reports incomplete collections. |
 | Support min and max alongside the PRD's count, sum and average, per step 3b. Return PostgreSQL numeric sums and averages as decimal strings. | Limit the metric list or convert to JavaScript numbers | The step explicitly requires extrema and exact decimal results. |
+
+## Step 4a decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Resolve the exact configured email once per local stdio process. An absent or unknown email has an empty allowlist even with a default role. Refuse a production dev identity. | Use a fallback role or accept an email in tool arguments | Tool inputs cannot choose another identity. OAuth will supply verified identity in a later step. |
+| Describe joins by alias and target entity. Advertise filtering and sorting only for visible, unmasked fields with those capabilities. | Return raw table and join definitions | Discovery reflects what the caller can query without disclosing internal columns. |
