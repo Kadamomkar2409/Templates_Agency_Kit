@@ -96,3 +96,10 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | Register decorated modules directly with NitroStackServer and suppress its automatic spillover resource. Use the SDK's 2025-11-25 stdio protocol path. | Application factory and automatic protocol selection | The factory always registers health and widget examples. The automatic stdio path returned an initialization error with the tools-only catalog. Local stdio requires no HTTP health endpoint. |
 | Count admitted calls in a per-user sliding window within each stdio process. Include denied and invalid calls in the budget. | Fixed intervals or shared external state | This matches the local process identity and avoids boundary bursts. |
 | Write one JSON line before returning each outcome when query logging is enabled. Opt-in filter logging includes validated non-text values on success. | Log raw arguments | Free text, report params, cursors and protocol metadata can contain sensitive material. Lookup row counts include related rows. |
+
+## Step 5 decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Normalize ASCII email letters to lowercase on configuration load and caller lookup. Reject case-colliding user keys. | Step 4a exact-case lookup | Case variants identify one caller and share an audit identity. Entity names still require exact matches. |
+| Resolve the fixed process identity inside the audited tool call. | Abort process startup for a missing user attribute | The request fails before SQL and leaves a denial event for that user. |

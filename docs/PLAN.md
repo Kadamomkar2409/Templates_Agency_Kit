@@ -1,6 +1,6 @@
 # Database connector implementation plan
 
-Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. Steps 3a and 3b implement scoped search, lookup with configured joins, and grouped metrics. Step 4a exposes list_entities and describe_entity over stdio with email-based role resolution. Step 4b exposes all six tools with per-user rate limits and a local JSON-lines query log. Additional drivers remain planned work.
+Step 0 supplies the application bootstrap and verifies the FieldOps fixture. The following tree describes the finished template. Step 1 implements startup configuration validation and the report placeholder tokenizer. Step 2 adds the database-neutral adapter and parameterized-plan contracts, the PostgreSQL pool and the introspection CLI. Steps 3a and 3b implement scoped search, lookup with configured joins, and grouped metrics. Step 4a exposes list_entities and describe_entity over stdio with email-based role resolution. Step 4b exposes all six tools with per-user rate limits and a local JSON-lines query log. Step 5 verifies role filters and masking through the compiled stdio tools. See [Access control](ACCESS_CONTROL.md). Additional drivers remain planned work.
 
 ```text
 config/                 connection.json, entities.json, roles.json, reports.json, limits.json

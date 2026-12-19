@@ -1,5 +1,5 @@
 import { rolesSchema } from '../../src/config/schemas.js';
-﻿import { test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadConfig } from '../../src/config/loader.js';
 import { resolveAccess } from '../../src/access/resolver.js';

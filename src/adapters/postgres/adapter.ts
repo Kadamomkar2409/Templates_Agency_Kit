@@ -1,3 +1,4 @@
+import { channel } from 'node:diagnostics_channel';
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import type { ConnectorConfig } from '../../config/loader.js';
@@ -8,6 +9,7 @@ import type { CatalogTable, DatabaseAdapter } from '../database-adapter.js';
 import { readCatalog } from './catalog.js';
 import { DatabaseAccessError, verifySession } from './permissions.js';
 
+const observedQuery = channel('nitrostack.connector.postgres.query');
 type QueryObserver = (sql: string, parameters: readonly BoundValue[]) => void;
 export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation> {
   readonly #pool: pg.Pool;
@@ -37,6 +39,11 @@ export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation
       throw new DatabaseAccessError('Cannot initialize PostgreSQL pool. Check TLS certificate settings');
     }
     this.#pool.on('error', () => console.error('PostgreSQL idle session disconnected'));
+  }
+
+  #observe(sql: string, parameters: readonly BoundValue[]) {
+    this.observer?.(sql, parameters);
+    if (observedQuery.hasSubscribers) observedQuery.publish({ sql, parameters });
   }
 
   async #use<T>(work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
@@ -87,7 +94,7 @@ export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation
       await client.query('BEGIN READ ONLY');
       try {
         const statement = { text, values: [...parameters], queryMode: 'extended' };
-        this.observer?.(text, parameters);
+        this.#observe(text, parameters);
         const result = await client.query<ResultRow>(statement);
         await client.query('COMMIT');
         return { columns: result.fields.map(field => field.name), rows: result.rows };
@@ -110,7 +117,7 @@ export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation
           }
         }
       }
-      this.observer?.(statement.text, [...statement.values]);
+      this.#observe(statement.text, [...statement.values]);
       const result = await client.query<ResultRow>(statement);
       return result.rows;
     });
