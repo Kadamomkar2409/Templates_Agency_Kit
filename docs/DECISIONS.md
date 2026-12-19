@@ -88,3 +88,11 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | --- | --- | --- |
 | Treat report SQL as engineer-reviewed code. Startup checks provide a safety net and cannot prove authorization. | Infer policy from a plan and output names alone | Engineers must review aliases, predicates, functions and joined rows for each allowed role. |
 | Bind typed positional values and cap reports at `limits.max_rows` with one lookahead row in an outer query. | Depend on each report author to apply the ceiling | Reports have no caller limit. The outer cap also bounds reports without an inner LIMIT. |
+
+## Step 4b decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Register decorated modules directly with NitroStackServer and suppress its automatic spillover resource. Use the SDK's 2025-11-25 stdio protocol path. | Application factory and automatic protocol selection | The factory always registers health and widget examples. The automatic stdio path returned an initialization error with the tools-only catalog. Local stdio requires no HTTP health endpoint. |
+| Count admitted calls in a per-user sliding window within each stdio process. Include denied and invalid calls in the budget. | Fixed intervals or shared external state | This matches the local process identity and avoids boundary bursts. |
+| Write one JSON line before returning each outcome when query logging is enabled. Opt-in filter logging includes validated non-text values on success. | Log raw arguments | Free text, report params, cursors and protocol metadata can contain sensitive material. Lookup row counts include related rows. |

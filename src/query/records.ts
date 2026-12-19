@@ -12,13 +12,13 @@ const filter = z.object({
   field: z.string(), op: z.enum(['eq','ne','gt','gte','lt','lte','in','contains','between','is_null']),
   value: z.unknown(),
 }).strict();
-const search = z.object({
+export const search = z.object({
   entity: z.string(), filters: z.array(filter).min(1).optional(),
   sort: z.array(z.object({ field: z.string(), direction: z.enum(['asc','desc']) }).strict()).min(1).optional(),
   limit: z.number().int().positive().safe().optional(), cursor: z.string().nullable().optional(),
 }).strict();
-const lookup = z.object({ entity: z.string(), id: z.unknown() }).strict();
-const aggregateRequest = z.object({
+export const lookup = z.object({ entity: z.string(), id: z.union([z.string(), z.number(), z.boolean()]) }).strict();
+export const aggregateRequest = z.object({
   entity: z.string(), group_by: z.array(z.string()).max(2),
   metric: z.discriminatedUnion('op', [
     z.object({ op: z.literal('count'), field: z.string().optional() }).strict(),

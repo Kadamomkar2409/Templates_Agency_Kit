@@ -1,4 +1,4 @@
-﻿# Exercise discovery in NitroStack Studio
+﻿# Exercise the six tools in NitroStack Studio
 
 1. From the repository root, install dependencies with `npm ci`. Configure the local `.env` as described in the README and run `docker compose --env-file .env up -d`. Wait for `docker compose ps` to report healthy Postgres.
 2. Set `DBC_DEV_USER_EMAIL=admin@fieldops.example` in the project’s `.env`. Remove any inherited shell or Studio override for that variable so the project file selects the caller.
@@ -14,3 +14,16 @@
 | support@fieldops.example | customer, ticket | Phone is masked, created_at is omitted, and only the tickets join is visible. |
 
 Every role omits tax_id. Compare the allowed filter and sort lists with the corresponding field flags.
+
+## Query examples
+
+Use the admin identity and enter these arguments in Studio's tool form.
+
+| Tool | Arguments |
+| --- | --- |
+| search_records | `{"entity":"invoice","filters":[{"field":"status","op":"eq","value":"unpaid"},{"field":"amount","op":"gt","value":5000}],"sort":[{"field":"issued_at","direction":"desc"}],"limit":10}` |
+| get_record | `{"entity":"ticket","id":1}` |
+| aggregate | `{"entity":"ticket","group_by":["technician_id"],"metric":{"op":"count"},"filters":[{"field":"status","op":"eq","value":"open"}]}` |
+| run_report | `{"report_id":"overdue_jobs","params":{"customer_name":"Acme"}}` |
+
+For another search page, repeat the first call with its returned `next_cursor` in `cursor`. The query log defaults to `./logs/query.log`; set `DBC_QUERY_LOG` to choose another local file.
