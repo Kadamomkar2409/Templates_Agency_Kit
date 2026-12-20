@@ -1,0 +1,269 @@
+{
+  "realm": "fieldops",
+  "enabled": true,
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "dbc-connector",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "defaultClientScopes": [
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "connector audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "dbc-connector",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "secret": "${DBC_KC_CLIENT_SECRET}",
+      "redirectUris": [
+        "http://127.0.0.1:8182/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "fixture-login",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "connector audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "dbc-connector",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "fixture-expiry",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "connector audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "dbc-connector",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "attributes": {
+        "access.token.lifespan": "5"
+      }
+    },
+    {
+      "clientId": "fixture-other",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": []
+    },
+    {
+      "clientId": "fixture-no-email",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "connector audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "dbc-connector",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "fixture-future",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "connector audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "dbc-connector",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "future nbf",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "nbf",
+            "claim.value": "4102444800",
+            "jsonType.label": "long",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "finance",
+      "email": "finance@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ops.east",
+      "email": "ops.east@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ops.west",
+      "email": "ops.west@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "support",
+      "email": "support@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "unverified",
+      "email": "unverified@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": false,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "unmapped",
+      "email": "unmapped@fieldops.example",
+      "firstName": "Fixture",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DBC_KC_TEST_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
