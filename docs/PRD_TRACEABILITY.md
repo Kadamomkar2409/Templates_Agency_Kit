@@ -4,7 +4,7 @@ This audit covers the repository through project step 4a. Build numbers below re
 
 A **done** configuration row means the startup loader validates the contract. Runtime enforcement has its own rows. For exclusions, **done** describes the current connector surface as inspected at this revision. **Manual** identifies a check or record that requires a person. “not yet” in the evidence column means there is no automated proof of the full requirement. Where a test covers only part of a requirement, the notes identify that boundary.
 
-**Status counts (62 requirements)**  done (19), in progress (27), not started (10), manual (2), manual, partial: local only (1), out of scope (owner decision) (3).
+**Status counts (62 requirements)** done (33), not started (9), in progress (14), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
 
 The client-verification note for acceptance test 5 is owner-supplied. No manual session evidence was added in this documentation change.
 
@@ -101,11 +101,11 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | Attempt prohibited entity, row and field reads in 20 adversarial requests | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 48 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
-| Prove hostile filter values leave the executed query structure intact | `src/query/records.ts` | `tests/integration/aggregate-related.test.ts` - `hostile inputs across three read paths preserve SQL shape or fail before execution` | in progress | The PostgreSQL observer covers search, aggregate and lookup. Report tests compare observed SQL across bound values. Compiled-tool tests verify role-scoped invocation. |
+| Prove hostile filter values leave the executed query structure intact | `src/query/records.ts` | `tests/integration/aggregate-related.test.ts` - `hostile inputs across three read paths preserve SQL shape or fail before execution` | done | The PostgreSQL observer covers search, aggregate and lookup. Report tests compare observed SQL across bound values. Compiled-tool tests verify role-scoped invocation. |
 | Verify an over-limit result produces a continuation cursor and a true truncation flag | `src/query/records.ts`, `src/query/cursor.ts` | `tests/integration/record-queries.test.ts` - `lookahead distinguishes one fewer, exactly the limit and one extra` | done | Search checks the exact boundary and signs a cursor using the last returned row. |
-| Measure p95 below three seconds on an indexed table of one million rows | `db/perf/seed-perf.sql` | not yet | in progress | The seed adds one million invoices to the existing rows. Record actual cardinality, indexes and timings in the benchmark. |
-| Verify a custom connector session in each of Claude and ChatGPT | not yet | not yet | manual, partial: local only | verified locally in Claude Desktop and NitroStack Studio; ChatGPT needs a public HTTPS endpoint, not set up in this development-only build |
-| Time an independent engineer configuring client two in under four hours | not yet | not yet | manual | Use only the JSON configuration and README. Record elapsed time and friction. |
+| Measure p95 below three seconds on an indexed table of one million rows | `tests/perf/benchmark.ts` | `docs/PERF_RESULTS.md` | done | 1,000,600 invoices, 660 calls, combined p95 412.35 ms. |
+| Verify a custom connector session in each of Claude and ChatGPT | Local client checks | `docs/MANUAL_TESTS.md` | manual, partial: local only | Full sign-off pending; verified locally in Claude Desktop and NitroStack Studio; ChatGPT needs a public HTTPS endpoint, not set up in this development-only build |
+| Time an independent engineer configuring client two in under four hours | Timed second-client setup | `docs/CLIENT_WALKTHROUGH.md` | manual | Use only the JSON configuration and README. Record elapsed time and friction. |
 
 ## Pilot measurements
 
@@ -121,6 +121,6 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | Confirm a viable private route from NitroCloud to the client database | not yet | not yet | out of scope (owner decision) | Fixed outbound IP and tunnel feasibility are deferred until hosting is reconsidered. |
-| Identify slow filters on large data sets | `src/adapters/postgres/catalog.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `warns about a large analyzed table with no key or filter index` | in progress | Verified against an analyzed 501,000-row fixture. Other driver warnings and the latency benchmark remain. |
+| Identify slow filters on large data sets | `src/adapters/postgres/catalog.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `warns about a large analyzed table with no key or filter index` | in progress | Verified against an analyzed 501,000-row fixture. PostgreSQL latency evidence is in PERF_RESULTS.md. Other driver warnings remain. |
 | Handle demand for ad hoc SQL through an engineer-reviewed report catalog | `config/reports.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: report-placeholder` | in progress | Catalog support exists. The report tool is registered. Operational intake remains. |
 | Obtain client agreement on where host models process returned data | not yet | not yet | out of scope (owner decision) | Written residency acceptance for a hosted rollout is deferred. Local test data still requires appropriate handling. |

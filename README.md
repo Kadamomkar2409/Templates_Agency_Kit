@@ -26,7 +26,11 @@ With Node.js 22.13 or later and the local database healthy, run:
 The test suite connects over TCP using the read-only password. The [implementation plan](docs/PLAN.md) records the six planned tools, module layout and NitroStack source references.
 
 ## Perf data (acceptance test 4)
-    docker exec -i dbc-postgres psql -U postgres -d fieldops < db/perf/seed-perf.sql
+    npm run db:perf
+    npm run test:perf
+    npm run acceptance:summary
+
+The benchmark uses the isolated `fieldops_perf` database. See [measured latency and query plans](docs/PERF_RESULTS.md).
 
 ## Config
 The server loads the five JSON documents from `./config` before starting MCP. Set

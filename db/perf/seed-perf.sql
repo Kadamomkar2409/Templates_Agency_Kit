@@ -1,5 +1,9 @@
+\set ON_ERROR_STOP on
 -- Acceptance test 4: p95 < 3s on an indexed 1-million-row table.
--- Run manually: docker exec -i dbc-postgres psql -U postgres -d fieldops < db/perf/seed-perf.sql
+-- Invoked inside the isolated setup transaction by npm run db:perf.
+DO $$ BEGIN
+  IF current_database() <> 'fieldops_perf' THEN RAISE EXCEPTION 'Performance seed requires fieldops_perf'; END IF;
+END $$;
 INSERT INTO invoices (customer_id, job_id, region_id, amount, status, issued_at, due_at)
 SELECT
   c.id,

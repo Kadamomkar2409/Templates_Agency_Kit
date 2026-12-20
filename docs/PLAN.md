@@ -87,3 +87,5 @@ The local root document `PRD.md` governs product requirements subject to the own
 | Expensive reads | During introspection flag filter and sort fields without suitable index coverage. For example, the fixture exposes `job.title` for filtering without an index on it. Rehearse representative queries with the timeout and performance fixture. |
 | Requests for arbitrary SQL | Collect the business question and have an engineer define and review a parameterized named report. Expose only its ID and declared arguments. |
 | Data processing location | Written client acceptance for a future hosted rollout is deferred under the local-only scope decision. |
+
+Step 10a records PostgreSQL latency in [PERF_RESULTS.md](PERF_RESULTS.md). Run `npm run acceptance:summary` for the six recorded acceptance statuses and evidence files.

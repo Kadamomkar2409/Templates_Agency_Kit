@@ -18,6 +18,9 @@
     "test": "node --env-file=.env --import tsx --test \"tests/**/*.test.ts\"",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.test.json",
+    "db:perf": "node db/perf/setup.mjs",
+    "test:perf": "node --env-file=.env --import tsx --test --test-force-exit --test-reporter=spec tests/perf/benchmark.ts",
+    "acceptance:summary": "node scripts/acceptance-summary.mjs",
     "introspect": "tsx src/cli/introspect.ts"
   },
   "dependencies": {

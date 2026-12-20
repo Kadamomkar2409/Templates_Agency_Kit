@@ -111,3 +111,10 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | Run NitroStack OAuthGuard on a fresh context at the HTTP boundary, using OAuthModule.forRoot with mandatory JWKS verification. Bind only the resulting email to the asynchronous request. | Guard individual tools or bind identity to a session | Every MCP method requires the HTTP bearer credential, including discovery calls. Concurrent callers have separate identities. |
 | Serve the configured NitroStack tools through stateless MCP Streamable HTTP on loopback. Require exact time and issuer checks on the verified JWT and take email from that same signed payload. | Use the SDK introspection projection alone | The projection omits email and the JWT verifier permits clock tolerance. |
 | Import an optional, disposable FieldOps realm. Separate the API audience from the confidential client's ID. | Use a shared hosted IdP or enable Keycloak for every local run | Real sign-in tests run locally, with password grants confined to fixture clients. |
+
+## Step 10a decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Seed and analyze `fieldops_perf` using the shared cluster login for provisioning and `connector_ro` for every measured read. | Add invoices to the main fixture | Existing integration tests rely on 600 invoices. |
+| Add an invoice date/ID index for new databases and the performance fixture. | Rely on the status/amount index for the named report | The date/ID index supplied the exact newest-first report order. The broad issue-date search still chose a parallel scan and top-N sort. Both phases passed the unchanged 3,000 ms gate. |
