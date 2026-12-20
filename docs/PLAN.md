@@ -42,7 +42,7 @@ The step 0 PostgreSQL 16 fixture produced the following baseline under the `conn
 
 ## Module boundaries
 
-Project step 3a implements the internal search and primary-key lookup paths. `src/query/records.ts` accepts a mandatory resolved `AccessContext` and builds a `ParameterizedPlan<ReadOperation>`. The PostgreSQL adapter renders the plan and binds its values. Search returns visible rows, column metadata, row count, truncation and a signed continuation token. The unrestricted context factory lives under tests. Step 3b adds scoped aggregation and one ordered, parameterised lookup per permitted join. The discovery handlers in `src/modules/connector/` use the role resolver in `src/access/resolver.ts`. Step 3c validates named reports against PostgreSQL before serving requests and provides role-scoped execution in `src/query/reports.ts`. Step 4b registers the remaining handlers. OAuth is pending.
+Project step 3a implements the internal search and primary-key lookup paths. `src/query/records.ts` accepts a mandatory resolved `AccessContext` and builds a `ParameterizedPlan<ReadOperation>`. The PostgreSQL adapter renders the plan and binds its values. Search returns visible rows, column metadata, row count, truncation and a signed continuation token. The unrestricted context factory lives under tests. Step 3b adds scoped aggregation and one ordered, parameterised lookup per permitted join. The discovery handlers in `src/modules/connector/` use the role resolver in `src/access/resolver.ts`. Step 3c validates named reports against PostgreSQL before serving requests and provides role-scoped execution in `src/query/reports.ts`. Step 4b registers the remaining handlers. Step 6 authenticates local HTTP requests with the client IdP and resolves verified emails through the same policy.
 
 Search accepts AND-ed `filters` entries with `field`, `op` and `value`, and ordered `sort` entries with `field` and `direction` (`asc` or `desc`). Omit filters for an unfiltered search. `in` takes a nonempty bounded list, `between` includes both endpoints, and `is_null` defaults to true (false tests for a present value). Internal callers can narrow the projection separately from the five PRD request inputs.
 
@@ -67,7 +67,7 @@ The CLI ships its examples under `node_modules/@nitrostack/cli/templates/`. Path
 ## Local run and verification
 
 1. Install dependencies with `npm ci` and configure the local environment as described in the README.
-2. Start the seeded PostgreSQL service with `docker compose --env-file .env up -d --wait`. When the OAuth step adds Keycloak, run it in the same local Compose environment.
+2. Start the seeded PostgreSQL service with `docker compose --env-file .env up -d --wait`. Enable the auth profile for the full suite. See [local OAuth setup](AUTH.md).
 3. Use `npm run dev` for development. Open the project directory in NitroStack Studio, select the local server and exercise its tools. Use Claude Desktop for the local client check.
 4. Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build` locally for implementation steps.
 

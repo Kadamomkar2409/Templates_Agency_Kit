@@ -103,3 +103,11 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | --- | --- | --- |
 | Normalize ASCII email letters to lowercase on configuration load and caller lookup. Reject case-colliding user keys. | Step 4a exact-case lookup | Case variants identify one caller and share an audit identity. Entity names still require exact matches. |
 | Resolve the fixed process identity inside the audited tool call. | Abort process startup for a missing user attribute | The request fails before SQL and leaves a denial event for that user. |
+
+## Step 6 decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Run NitroStack OAuthGuard on a fresh context at the HTTP boundary, using OAuthModule.forRoot with mandatory JWKS verification. Bind only the resulting email to the asynchronous request. | Guard individual tools or bind identity to a session | Every MCP method requires the HTTP bearer credential, including discovery calls. Concurrent callers have separate identities. |
+| Serve the configured NitroStack tools through stateless MCP Streamable HTTP on loopback. Require exact time and issuer checks on the verified JWT and take email from that same signed payload. | Use the SDK introspection projection alone | The projection omits email and the JWT verifier permits clock tolerance. |
+| Import an optional, disposable FieldOps realm. Separate the API audience from the confidential client's ID. | Use a shared hosted IdP or enable Keycloak for every local run | Real sign-in tests run locally, with password grants confined to fixture clients. |

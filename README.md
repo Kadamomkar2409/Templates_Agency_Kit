@@ -68,4 +68,8 @@ The server runs locally. A future host would need a Node.js runtime, network acc
 
 ## Local discovery tools
 
-Set `DBC_DEV_USER_EMAIL` in the local `.env` to a configured email such as `support@fieldops.example` and restart the stdio server. An unset or unknown email sees no entities. Remove the variable in production. This development identity is for local stdio and Studio until OAuth is implemented. See [the Studio walkthrough](docs/STUDIO.md).
+Set `DBC_DEV_USER_EMAIL` in the local `.env` to a configured email such as `support@fieldops.example` and restart the stdio server. An unset or unknown email sees no entities. Remove the variable in production. This development identity is for local stdio and Studio. Local HTTP authenticates each request through OAuth. See [the Studio walkthrough](docs/STUDIO.md).
+
+## Local HTTP sign-in
+
+The optional Compose `auth` profile starts a loopback Keycloak fixture with a 1 GiB container limit. It used about 612 MiB during local verification. PostgreSQL and stdio development can run without it. Before the full test suite, configure the fixture credentials and start the profile. See [OAuth setup and provider requirements](docs/AUTH.md).

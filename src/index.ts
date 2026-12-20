@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { NitroStackServer, type Resource } from '@nitrostack/core';
+import { transportMode } from './access/http-identity.js';
 import { AppModule } from './app.module.js';
 import { ConnectorModule } from './modules/connector/connector.module.js';
 import { database } from './modules/connector/runtime.js';
@@ -15,4 +16,9 @@ class ConnectorServer extends NitroStackServer {
 await database.connect();
 const server = new ConnectorServer({ name: 'private-connectors', version: '1.0.0', protocolVersion: '2025-11-25' });
 server.module(AppModule).module(ConnectorModule);
-await server.start({ transport: 'stdio' });
+if (transportMode() === 'http') {
+  const { startHttp } = await import('./auth/http.js');
+  await startHttp(server);
+} else {
+  await server.start({ transport: 'stdio' });
+}

@@ -5,7 +5,7 @@
   "accessTokenLifespan": 300,
   "clients": [
     {
-      "clientId": "dbc-connector",
+      "clientId": "dbc-connector-client",
       "protocol": "openid-connect",
       "enabled": true,
       "publicClient": false,

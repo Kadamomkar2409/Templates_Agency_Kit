@@ -1,3 +1,4 @@
+import { httpIdentity, transportMode } from '../../access/http-identity.js';
 import { canonicalEmail } from '../../access/email.js';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -65,6 +66,12 @@ export class ToolCalls {
     }
   }
 
+  authenticationDenied(user: string, start: number) {
+    if (this.config.limits.query_log.enabled) this.append({ timestamp: new Date().toISOString(), user, role: '',
+      tool: 'http_auth', entity: null, row_count: 0, duration_ms: Math.round(performance.now() - start),
+      success: false, error_code: 'UNAUTHORIZED' });
+  }
+
   // Only log values whose configured type constrains their content. Free text may contain credentials.
   private filterValues(entity: string, input: Record<string, unknown>) {
     if (!Array.isArray(input.filters)) return [];
@@ -79,7 +86,7 @@ export class ToolCalls {
   async run<S extends z.ZodType, R extends Outcome>(tool: string, schema: S, input: unknown,
     handle: (access: AccessContext, args: z.output<S>) => R | Promise<R>): Promise<R> {
     const start = performance.now();
-    const user = canonicalEmail(this.email);
+    const user = canonicalEmail(transportMode() === 'http' ? httpIdentity.getStore() ?? '' : this.email);
     const users = this.config.roles.users;
     const role = Object.hasOwn(users, user) ? users[user].role : '';
     const args: Record<string, unknown> = input && typeof input === 'object' ? Object.fromEntries(Object.entries(input)) : {};
@@ -88,6 +95,10 @@ export class ToolCalls {
     let code: keyof typeof messages | null = null;
     let count = 0;
     try {
+      if (transportMode() === 'http' && !role) {
+        code = 'ACCESS_DENIED';
+        throw new Error(messages.ACCESS_DENIED);
+      }
       if (!this.admit(user, start)) {
         code = 'RATE_LIMIT';
         throw new Error(messages.RATE_LIMIT);
