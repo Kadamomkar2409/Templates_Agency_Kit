@@ -4,7 +4,7 @@ This audit covers the repository through project step 4a. Build numbers below re
 
 A **done** configuration row means the startup loader validates the contract. Runtime enforcement has its own rows. For exclusions, **done** describes the current connector surface as inspected at this revision. **Manual** identifies a check or record that requires a person. “not yet” in the evidence column means there is no automated proof of the full requirement. Where a test covers only part of a requirement, the notes identify that boundary.
 
-**Status counts (62 requirements)** done (36), not started (6), in progress (14), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
+**Status counts (62 requirements)** done (37), not started (6), in progress (13), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
 
 The client-verification note for acceptance test 5 is owner-supplied. No manual session evidence was added in this documentation change.
 
@@ -94,7 +94,7 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | 4. Connect OAuth sign-in to role resolution | `src/auth/http.ts`, `src/access/resolver.ts` | `tests/integration/oauth.test.ts` | done | Local Keycloak signs real tokens. HTTP role views match stdio for all five fixture users. |
 | 5. Build MCP Apps table and detail views | `src/widgets/app/` | `tests/integration/widgets.test.ts` | done | result-table and record-card via compiled MCP tool results. |
 | 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Use real Postgres and run the repeatable checks locally. Studio cases remain pending. |
-| 7. Deliver client setup and operational documentation | `README.md`, `docs/PLAN.md` | not yet | in progress | Bootstrap, URI configuration and draft generation are documented. Client runbook, planned metrics command and onboarding trial remain. |
+| 7. Deliver client setup and operational documentation | `README.md`, `docs/RUNBOOK.md`, `docs/CLIENT_ONBOARDING.md` | Five-file reference, local launch commands, credential rotation, manual metrics and residency form | done | Documentation delivered. Independent timing and two-client acceptance remain pending. |
 
 ## Acceptance checks
 
@@ -104,8 +104,8 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | Prove hostile filter values leave the executed query structure intact | `src/query/records.ts` | `tests/integration/aggregate-related.test.ts` - `hostile inputs across three read paths preserve SQL shape or fail before execution` | done | The PostgreSQL observer covers search, aggregate and lookup. Report tests compare observed SQL across bound values. Compiled-tool tests verify role-scoped invocation. |
 | Verify an over-limit result produces a continuation cursor and a true truncation flag | `src/query/records.ts`, `src/query/cursor.ts` | `tests/integration/record-queries.test.ts` - `lookahead distinguishes one fewer, exactly the limit and one extra` | done | Search checks the exact boundary and signs a cursor using the last returned row. |
 | Measure p95 below three seconds on an indexed table of one million rows | `tests/perf/benchmark.ts` | `docs/PERF_RESULTS.md` | done | 1,000,600 invoices, 660 calls, combined p95 412.35 ms. |
-| Verify a custom connector session in each of Claude and ChatGPT | Local client checks | `docs/MANUAL_TESTS.md` | manual, partial: local only | Full sign-off pending; verified locally in Claude Desktop and NitroStack Studio; ChatGPT needs a public HTTPS endpoint, not set up in this development-only build |
-| Time an independent engineer configuring client two in under four hours | Timed second-client setup | `docs/CLIENT_WALKTHROUGH.md` | manual | Use only the JSON configuration and README. Record elapsed time and friction. |
+| Verify a custom connector session in each of Claude and ChatGPT | Local client checks | `docs/MANUAL_TESTS.md` | manual, partial: local only | Pending human sign-off. Earlier owner-reported local Claude and Studio use; two-identity checklist supplied. ChatGPT needs public HTTPS. |
+| Time an independent engineer configuring client two in under four hours | Timed second-client setup | `docs/CLIENT_WALKTHROUGH.md` | manual | Pending independent human run. Record wall-clock time, problems and assistance. |
 
 ## Pilot measurements
 
@@ -114,7 +114,7 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | Measure weekly adoption as distinct active users divided by licensed seats | not yet | not yet | not started | Planned metrics command in PLAN.md. Combine weekly log identities with the client seat count. |
 | Measure query volume per active user | not yet | not yet | not started | The planned metrics command divides weekly successful queries by weekly distinct active users. |
 | Record engineer time spent deploying a client | not yet | not yet | out of scope (owner decision) | A local development deliverable has no deployment hours to measure. |
-| Track operational incidents during the pilot | not yet | not yet | manual | The planned metrics output groups failed calls for triage. An operator records confirmed incidents. |
+| Track operational incidents during the pilot | `docs/RUNBOOK.md` | Manual weekly review | manual | Group audit failures by category for triage. An operator records confirmed incidents. |
 
 ## Risks and follow-up
 
@@ -123,4 +123,4 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | Confirm a viable private route from NitroCloud to the client database | not yet | not yet | out of scope (owner decision) | Fixed outbound IP and tunnel feasibility are deferred until hosting is reconsidered. |
 | Identify slow filters on large data sets | `src/adapters/postgres/catalog.ts`, `src/cli/entity-draft.ts` | `tests/integration/postgres-adapter.test.ts` - `warns about a large analyzed table with no key or filter index` | in progress | Verified against an analyzed 501,000-row fixture. PostgreSQL latency evidence is in PERF_RESULTS.md. Other driver warnings remain. |
 | Handle demand for ad hoc SQL through an engineer-reviewed report catalog | `config/reports.json`, `src/config/validate.ts` | `tests/unit/config.test.ts` — `rejects invalid config: report-placeholder` | in progress | Catalog support exists. The report tool is registered. Operational intake remains. |
-| Obtain client agreement on where host models process returned data | not yet | not yet | out of scope (owner decision) | Written residency acceptance for a hosted rollout is deferred. Local test data still requires appropriate handling. |
+| Obtain client agreement on where host models process returned data | `docs/CLIENT_ONBOARDING.md` | Written acceptance form | out of scope (owner decision) | Form supplied; collecting signatures for a hosted rollout remains outside the local build. |

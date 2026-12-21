@@ -1,12 +1,25 @@
-# Acceptance 6 — timed second-client worksheet
+# Acceptance 6 · independent second-client walkthrough
 
-**Pending manual run.** An engineer who did not build the connector uses the README and five JSON files to configure a second client. Record the start time before opening the README. Include setup, configuration, troubleshooting and local verification in elapsed time.
+**Pending human run.** Use a second PostgreSQL client and an engineer who did not build the template. Supply the README, the five JSON files, approved client access and private environment settings. The engineer must complete the setup through configuration alone. Record help requested or received and any changes outside those inputs.
 
-| Evidence | Operator entry |
+| Session | Entry |
 | --- | --- |
-| Engineer, date, second-client fixture and start time | Pending |
-| Read-only connection and configured entity, role and report mappings | Pending |
-| Six-tool discovery, successful scoped read and denied read | Pending |
-| Finish time, elapsed time, blockers and assistance received | Pending |
+| Engineer / organization / independence from build | Pending |
+| Date, time zone, OS, commit, second-client identifier | Pending |
+| Start time (before opening README), end time, elapsed minutes including waits | Pending |
+| Approved host, data owner and residency acceptance reference | Pending |
 
-Record a pass only for a verified configuration completed independently in under four hours. Keep credentials and customer records out of this worksheet.
+| Timed activity | Start | End | Minutes | Sanitized evidence, problems found and help received |
+| --- | --- | --- | ---: | --- |
+| Confirm scope, permissions and client acceptance | | | | |
+| Prepare local prerequisites and verify read-only connection | | | | |
+| Generate introspection draft and review key/index warnings | | | | |
+| Approve entities, fields, masks and joins | | | | |
+| Map roles, attributes, row policies and limits | | | | |
+| Configure named reports and pass startup checks | | | | |
+| Discover six tools; demonstrate allowed reads, forbidden reads, report and audit as two users | | | | |
+| Record handoff and finish | | | | |
+
+Elapsed wall-clock time: ______. Blockers and time lost: ______. Documentation corrections needed: ______. Independent completion confirmed by: ______.
+
+Mark **pass** only when the second client works with the reviewed configuration and the independent elapsed time is **less than 240 minutes**. Otherwise record the outcome and unresolved steps. Keep passwords, tokens, row contents and private endpoint details out of this form.
