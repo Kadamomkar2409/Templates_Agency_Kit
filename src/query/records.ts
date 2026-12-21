@@ -142,7 +142,8 @@ export class RecordQueries {
     const limit = Math.min(req.limit ?? this.config.limits.default_rows, this.config.limits.max_rows);
     const operation: ReadOperation = { table: scoped.entity.table, columns: scoped.columns, predicates: scoped.predicates,
       order, after, limitSlot: scoped.bind(limit + 1) };
-    return { operation, parameters: scoped.parameters, binding, limit };
+    const sortable_fields = scoped.columns.filter(c => !c.mask && scoped.entity.fields[c.name].sortable).map(c => c.name);
+    return { operation, parameters: scoped.parameters, binding, limit, sortable_fields };
   }
 
   async searchRecords(ctx: AccessContext, input: unknown, selection?: readonly string[]) {
@@ -153,7 +154,7 @@ export class RecordQueries {
     const next_cursor = truncated ? this.signer.issue(plan.binding, page[page.length - 1].$cursor as (string | null)[]) : null;
     const rows = page.map(row => Object.fromEntries(plan.operation.columns.map(c => [c.name, row[c.name]])));
     const columns = plan.operation.columns.map(c => ({ name: c.name, type: c.type, masked: Boolean(c.mask) }));
-    return { rows, columns, next_cursor, truncated, row_count: rows.length };
+    return { rows, columns, sortable_fields: plan.sortable_fields, next_cursor, truncated, row_count: rows.length };
   }
 
   buildGet(ctx: AccessContext, input: unknown, selection?: readonly string[]): ParameterizedPlan<ReadOperation> & { entityName: string } {
@@ -174,6 +175,9 @@ export class RecordQueries {
     const [record] = await this.db.execute(plan);
     if (!record) throw new Error('Record not found');
     const related: Record<string, { rows: ResultRow[]; truncated: boolean }> = {};
+    const displayColumns = (columns: ReadOperation['columns']) =>
+      columns.map(c => ({ name: c.name, type: c.type, masked: Boolean(c.mask) }));
+    const related_columns: Record<string, ReturnType<typeof displayColumns>> = {};
     const entity = this.config.entities.entities[plan.entityName];
     for (const [alias, join] of Object.entries(entity.joins)) {
       if (!ctx.allowedEntities.includes(join.entity)) continue;
@@ -189,9 +193,10 @@ export class RecordQueries {
         parent: { table: entity.table, local: join.local, remote: join.remote, predicates },
       };
       const rows = await this.db.execute({ operation, parameters: target.parameters });
+      related_columns[alias] = displayColumns(target.columns);
       related[alias] = { rows: rows.slice(0, cap), truncated: rows.length > cap };
     }
-    return { record, related };
+    return { record, related, columns: displayColumns(plan.operation.columns), related_columns };
   }
 
   buildAggregate(ctx: AccessContext, input: unknown): ParameterizedPlan<AggregateOperation> {

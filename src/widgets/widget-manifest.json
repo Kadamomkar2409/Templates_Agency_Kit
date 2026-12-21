@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "widgets": [
+    {
+      "uri": "/result-table",
+      "name": "Result table",
+      "description": "Sortable pages of search or report rows",
+      "examples": []
+    },
+    {
+      "uri": "/record-card",
+      "name": "Record card",
+      "description": "Record fields and permitted related lists",
+      "examples": []
+    }
+  ]
+}

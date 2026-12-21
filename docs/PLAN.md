@@ -89,3 +89,5 @@ The local root document `PRD.md` governs product requirements subject to the own
 | Data processing location | Written client acceptance for a future hosted rollout is deferred under the local-only scope decision. |
 
 Step 10a records PostgreSQL latency in [PERF_RESULTS.md](PERF_RESULTS.md). Run `npm run acceptance:summary` for the six recorded acceptance statuses and evidence files.
+
+Step 7 attaches the result table to search and reports and the record card to lookup. Search paging and sorting call the scoped tool through the host. Reports page and sort their returned rows locally.

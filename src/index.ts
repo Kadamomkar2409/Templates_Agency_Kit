@@ -13,6 +13,7 @@ class ConnectorServer extends NitroStackServer {
   }
 }
 
+process.env.NITROSTACK_APP_MODE ??= process.env.APP_MODE ?? 'universal';
 await database.connect();
 const server = new ConnectorServer({ name: 'private-connectors', version: '1.0.0', protocolVersion: '2025-11-25' });
 server.module(AppModule).module(ConnectorModule);

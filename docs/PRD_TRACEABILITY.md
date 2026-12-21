@@ -4,7 +4,7 @@ This audit covers the repository through project step 4a. Build numbers below re
 
 A **done** configuration row means the startup loader validates the contract. Runtime enforcement has its own rows. For exclusions, **done** describes the current connector surface as inspected at this revision. **Manual** identifies a check or record that requires a person. “not yet” in the evidence column means there is no automated proof of the full requirement. Where a test covers only part of a requirement, the notes identify that boundary.
 
-**Status counts (62 requirements)** done (33), not started (9), in progress (14), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
+**Status counts (62 requirements)** done (36), not started (6), in progress (14), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
 
 The client-verification note for acceptance test 5 is owner-supplied. No manual session evidence was added in this documentation change.
 
@@ -80,8 +80,8 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Render results in a sortable table with page navigation | not yet | not yet | not started | MCP Apps result view. |
-| Display a record in a card | not yet | not yet | not started | MCP Apps detail view. |
+| Render results in a sortable table with page navigation | `src/widgets/app/` | `tests/integration/widgets.test.ts` | done | result-table via compiled MCP tool results. |
+| Display a record in a card | `src/widgets/app/` | `tests/integration/widgets.test.ts` | done | record-card via compiled MCP tool results. |
 | Optionally plot aggregate results with bars | not yet | not yet | not started | Optional component. |
 
 ## PRD build stages
@@ -92,7 +92,7 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | 2. Build queries and register the six read tools | `src/modules/connector/` | `tests/integration/discovery-stdio.test.ts` | done | Verified through the compiled stdio server against PostgreSQL. |
 | 3. Enforce row restrictions and field masking | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 48 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
 | 4. Connect OAuth sign-in to role resolution | `src/auth/http.ts`, `src/access/resolver.ts` | `tests/integration/oauth.test.ts` | done | Local Keycloak signs real tokens. HTTP role views match stdio for all five fixture users. |
-| 5. Build MCP Apps table and detail views | not yet | not yet | not started | Both UI routes remain to be implemented. |
+| 5. Build MCP Apps table and detail views | `src/widgets/app/` | `tests/integration/widgets.test.ts` | done | result-table and record-card via compiled MCP tool results. |
 | 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Use real Postgres and run the repeatable checks locally. Studio cases remain pending. |
 | 7. Deliver client setup and operational documentation | `README.md`, `docs/PLAN.md` | not yet | in progress | Bootstrap, URI configuration and draft generation are documented. Client runbook, planned metrics command and onboarding trial remain. |
 

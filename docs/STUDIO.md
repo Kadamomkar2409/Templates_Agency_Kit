@@ -27,3 +27,11 @@ Use the admin identity and enter these arguments in Studio's tool form.
 | run_report | `{"report_id":"overdue_jobs","params":{"customer_name":"Acme"}}` |
 
 For another search page, repeat the first call with its returned `next_cursor` in `cursor`. The query log defaults to `./logs/query.log`; set `DBC_QUERY_LOG` to choose another local file.
+
+## Widget checks
+
+Build with `npm run build` and connect Studio to the compiled stdio server. Use the response widget preview.
+
+- As ops.east, call **search_records** for `customer` with limit 2. Verify the truncation notice, masked phone, right-aligned IDs and formatted dates. Use the keyboard to sort by ID and select Next and Previous. Check that phone has no sort button.
+- As admin, call **run_report** for `unpaid_invoices_over` with `{"min_amount":0}`. Sort and page within the returned report. Its cap is shown when the database has more rows.
+- As admin, call **get_record** for customer 1. Check the labeled fields and each permitted related list. The invoices section has its own truncation note. Repeat as ops.east to check masking and permitted joins. Try the views at a narrow width in both themes.

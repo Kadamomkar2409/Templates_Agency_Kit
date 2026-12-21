@@ -159,6 +159,6 @@ export class ReportQueries {
     });
     const result = await this.db.readReport(sql, args);
     const rows = result.rows.slice(0, this.limit);
-    return { columns: result.columns, rows, truncated: result.rows.length > this.limit, row_count: rows.length };
+    return { columns: result.columns, column_types: result.column_types, rows, truncated: result.rows.length > this.limit, row_count: rows.length };
   }
 }

@@ -118,3 +118,12 @@ Acceptance test 5 is **manual, partial: local only**. The owner specifies Claude
 | --- | --- | --- |
 | Seed and analyze `fieldops_perf` using the shared cluster login for provisioning and `connector_ro` for every measured read. | Add invoices to the main fixture | Existing integration tests rely on 600 invoices. |
 | Add an invoice date/ID index for new databases and the performance fixture. | Rely on the status/amount index for the named report | The date/ID index supplied the exact newest-first report order. The broad issue-date search still chose a parallel scan and top-N sort. Both phases passed the unchanged 3,000 ms gate. |
+
+## Step 7a decisions
+
+| Decision | Alternative considered | Reason |
+| --- | --- | --- |
+| Search sends explicit user navigation through the NitroStack widget SDK or MCP Apps host bridge. Report pages use the returned rows. | Re-query the report on each click | Only search accepts sort and cursor inputs. The report banner identifies the configured ceiling. |
+| Return display types, mask flags and permitted sorts with the original response. | Discover fields from another tool call | The widgets can render dates, numerics, empty results and protected values with the same policy as the original query. |
+
+The CLI bundles both pages with esbuild. Studio development previews serve those same bundles on loopback. The browser test drives an installed Chromium through playwright-core. See [widget integration notes](WIDGETS_NOTES.md).

@@ -1,0 +1,7 @@
+﻿# NitroStack widget integration
+
+- Attach `@Widget('result-table')` or `@Widget('record-card')` to the decorated tool method. Each route has an `app/<route>/page.tsx` entry under `src/widgets` and a manifest entry. The starter page cited in PLAN.md uses `useWidgetSDK().getToolOutput()`.
+- The installed CLI build command bundles each page into a self-contained HTML document in `src/widgets/out`. Core registers the component with the tool, returns the scoped result as structured content, and serves the bundle on MCP resource reads at `ui://widget/next-<route>.html`. Universal app mode advertises both MCP Apps and OpenAI metadata. The two routes share no database or network client.
+- In the installed widget SDK, `useWidgetSDK().callTool(name, args)` delegates to the host; the CLI's TypeScript OAuth flight-search page demonstrates it. Standard MCP Apps hosts send tool input and result notifications through the official `App` bridge and support `callServerTool({name, arguments})`. A user-initiated search sort or Next action uses those APIs with the original filters and signed cursor. Reports expose neither input, so paging and sorting use only returned report rows.
+
+Local references: the widget starter paths in PLAN.md, `@nitrostack/cli/dist/commands/build.js`, `@nitrostack/core/dist/core/server.js`, `@nitrostack/widgets/dist/hooks/useWidgetSDK.d.ts` and `@modelcontextprotocol/ext-apps/dist/src/app.d.ts`.

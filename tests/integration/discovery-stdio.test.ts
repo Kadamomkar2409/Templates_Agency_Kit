@@ -90,7 +90,8 @@ for (const identity of ['admin', 'ops.east', 'support']) {
       const tools = (await client.listTools()).tools;
       assert.deepEqual(tools.map(t => t.name).sort(), names);
       for (const tool of tools) assert.match(tool.description ?? '', /no free-form SQL; use run_report for named reports/);
-      assert.deepEqual((await client.listResources()).resources, []);
+      assert.deepEqual((await client.listResources()).resources.map(r => r.uri).sort(),
+        ['ui://widget/next-record-card.html','ui://widget/next-result-table.html']);
       assert.deepEqual((await client.listResourceTemplates()).resourceTemplates, []);
 
       const listed = z.object({ entities: z.array(z.object({ name: z.string() })) }).parse(JSON.parse(await call('list_entities', {})));

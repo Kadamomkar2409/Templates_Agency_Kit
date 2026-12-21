@@ -97,7 +97,10 @@ export class PostgresAdapter implements DatabaseAdapter<string | RecordOperation
         this.#observe(text, parameters);
         const result = await client.query<ResultRow>(statement);
         await client.query('COMMIT');
-        return { columns: result.fields.map(field => field.name), rows: result.rows };
+        const types: Record<number, string> = { 20:'integer', 21:'integer', 23:'integer', 700:'decimal', 701:'decimal',
+          1700:'decimal', 1082:'date', 1114:'timestamp', 1184:'timestamp' };
+        const column_types = Object.fromEntries(result.fields.map(f => [f.name, types[f.dataTypeID] ?? 'string']));
+        return { columns: result.fields.map(field => field.name), column_types, rows: result.rows };
       } catch (error) {
         await client.query('ROLLBACK');
         throw error;
