@@ -18,7 +18,7 @@ export function resolveAccess(config: ConnectorConfig, email: string): AccessCon
       let equals = policy.equals;
       if (typeof equals === 'string' && equals.startsWith('$user.')) {
         const attribute = equals.slice(6);
-        if (!Object.hasOwn(user, attribute)) throw new Error('Required access attribute is missing');
+        if (!Object.hasOwn(user, attribute) || user[attribute] === null) throw new Error('Required access attribute is missing');
         equals = user[attribute];
       }
       rowFilters[name] = [{ field: policy.field, equals }];

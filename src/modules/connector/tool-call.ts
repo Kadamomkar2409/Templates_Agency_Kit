@@ -8,7 +8,8 @@ import type { AccessContext } from '../../access/context.js';
 import type { ConnectorConfig } from '../../config/loader.js';
 import type { z } from 'zod';
 
-export const guidance = ' Filters support eq, ne, gt, gte, lt, lte, in, contains, between, and is_null; no free-form SQL; use run_report for named reports.';
+export const guidance = ' no free-form SQL; use run_report for named reports.';
+export const filterGuidance = ' Filters support eq, ne, gt, gte, lt, lte, in, contains, between, and is_null.' + guidance;
 
 type Outcome = { rows: unknown[] } | { groups: unknown[] } | { entities: unknown[] } |
   { name: string } | { record: unknown; related: Record<string, { rows: unknown[] }> };

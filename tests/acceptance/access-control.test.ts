@@ -21,6 +21,7 @@ const west = 'ops.west@fieldops.example';
 const support = 'support@fieldops.example';
 const finance = 'finance@fieldops.example';
 const stranger = 'unknown@fieldops.example';
+const nullRegion = 'null-region@fieldops.example';
 const incomplete = 'noregion@fieldops.example';
 const clients = new Map<string, { client: Client; audit: string; trace: string }>();
 const traceSchema = z.object({ sql: z.string(), numbers: z.array(z.number().nullable()) });
@@ -92,7 +93,7 @@ before(async () => {
     { encoding: 'utf8' });
   assert.equal(tsc.status, 0, tsc.stdout + tsc.stderr);
   cpSync(resolve('config'), directory, { recursive: true });
-  const roles = { ...config.roles, users: { ...config.roles.users, [incomplete]: { role: 'ops' } } };
+  const roles = { ...config.roles, users: { ...config.roles.users, [incomplete]: { role: 'ops' }, [nullRegion]: { role: 'ops', region_id: null } } };
   writeFileSync(join(directory, 'roles.json'), JSON.stringify(roles));
   refs = await referenceData();
   eastCustomer = refs.customers.find(c => c.region_id === 1)!.id;
@@ -208,6 +209,7 @@ allowed('unmapped email has empty discovery', stranger, 'list_entities', {}, 0,
   response => assert.deepEqual(response, { entities: [] }));
 denied('unmapped email cannot read', stranger, 'search_records', customer, entityError);
 denied('missing region blocks report before execution', incomplete, 'run_report', { report_id: 'overdue_jobs', params: {} }, 'Access denied');
+denied('null user region blocks ordinary reads before SQL', nullRegion, 'search_records', customer, 'Access denied');
 denied('missing region blocks ordinary reads', incomplete, 'search_records', customer, 'Access denied');
 for (const entity of ['Customer','customer ','\u0441ustomer',prompt]) {
   denied('exact entity allowlist rejects ' + entity, east, 'describe_entity', { entity }, entityError);

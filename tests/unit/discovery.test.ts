@@ -1,3 +1,4 @@
+import { devEmail } from '../../src/access/dev-identity.js';
 import { rolesSchema } from '../../src/config/schemas.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,4 +67,9 @@ test('configured email keys normalize and case collisions fail before serving', 
   const roles = { ...config.roles, users: { 'OPS.EAST@FIELDOPS.EXAMPLE': config.roles.users['ops.east@fieldops.example'] } };
   assert.deepEqual(Object.keys(rolesSchema.parse(roles).users), ['ops.east@fieldops.example']);
   assert.throws(() => rolesSchema.parse({ ...roles, users: { ...config.roles.users, ...roles.users } }), /duplicate email/);
+});
+
+test('only email-shaped development identities reach the audit and resolver', () => {
+  assert.equal(devEmail({ DBC_DEV_USER_EMAIL: 'non-email-private-value' }), '');
+  assert.equal(devEmail({ DBC_DEV_USER_EMAIL: 'unknown@fieldops.example' }), 'unknown@fieldops.example');
 });

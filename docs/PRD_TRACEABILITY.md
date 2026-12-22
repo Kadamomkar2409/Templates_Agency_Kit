@@ -6,6 +6,8 @@ A **done** configuration row means the startup loader validates the contract. Ru
 
 **Status counts (62 requirements)** done (37), not started (6), in progress (13), manual, partial: local only (1), manual (2), out of scope (owner decision) (3).
 
+The [release audit](AUDIT.md) records the clean rerun, injection corpus counts, dependency findings and open manual gates.
+
 The client-verification note for acceptance test 5 is owner-supplied. No manual session evidence was added in this documentation change.
 
 ## Supported databases and client setup
@@ -72,7 +74,7 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | --- | --- | --- | --- | --- |
 | Authenticate through the client’s OAuth 2.0 identity provider and resolve role by email | `src/auth/http.ts`, `src/access/resolver.ts` | `tests/integration/oauth.test.ts` | done | Local Keycloak signs real tokens. HTTP role views match stdio for all five fixture users. |
 | Use one shared read-only database identity and select the replica when available | `src/config/endpoint.ts`, `src/adapters/postgres/` | `tests/integration/postgres-adapter.test.ts` - `uses the replica endpoint and binds scalar plan values` | in progress | PostgreSQL verifies grants and routes to the configured replica hostname. Other adapter contracts remain. |
-| Apply row restrictions and field masking while building queries | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 48 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
+| Apply row restrictions and field masking while building queries | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 49 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
 | Bind all query values and keep filter data separate from the statement | `src/query/records.ts`, `src/adapters/postgres/adapter.ts` | `tests/integration/record-queries.test.ts` - `hostile values retain identical SQL and hostile identifiers never reach PostgreSQL` | in progress | Observed search, aggregate and lookup statements retain their shape as bound values change. Named reports have separate binding tests. |
 | Provide read access without an approval workflow | `src/app.module.ts` | not yet | done | The current module registers no approval flow. Review the published tools when handlers exist. |
 
@@ -90,7 +92,7 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 | --- | --- | --- | --- | --- |
 | 1. Implement driver adapters and metadata discovery | `src/adapters/`, `src/query/plan.ts`, `src/cli/` | `tests/integration/postgres-adapter.test.ts` - `live draft covers seed types, primary keys, foreign keys, indexes and sensitive fields` | in progress | The interface, PostgreSQL implementation and draft command are complete. MySQL, SQL Server and MongoDB remain. |
 | 2. Build queries and register the six read tools | `src/modules/connector/` | `tests/integration/discovery-stdio.test.ts` | done | Verified through the compiled stdio server against PostgreSQL. |
-| 3. Enforce row restrictions and field masking | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 48 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
+| 3. Enforce row restrictions and field masking | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 49 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
 | 4. Connect OAuth sign-in to role resolution | `src/auth/http.ts`, `src/access/resolver.ts` | `tests/integration/oauth.test.ts` | done | Local Keycloak signs real tokens. HTTP role views match stdio for all five fixture users. |
 | 5. Build MCP Apps table and detail views | `src/widgets/app/` | `tests/integration/widgets.test.ts` | done | result-table and record-card via compiled MCP tool results. |
 | 6. Exercise the seeded service in Studio and CI | `db/init/`, `tests/unit/`, `tests/integration/` | `tests/integration/postgres-bootstrap.test.ts` — `connector can read jobs and has no INSERT or DELETE grant` | in progress | Use real Postgres and run the repeatable checks locally. Studio cases remain pending. |
@@ -100,10 +102,10 @@ The client-verification note for acceptance test 5 is owner-supplied. No manual 
 
 | Requirement | Where implemented | Test evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| Attempt prohibited entity, row and field reads in 20 adversarial requests | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 48 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
+| Attempt prohibited entity, row and field reads in 20 adversarial requests | `src/access/resolver.ts`, `src/query/` | `tests/acceptance/access-control.test.ts` | done | 49 table-driven cases through compiled stdio tools with real PostgreSQL, audit events and SQL predicate checks. |
 | Prove hostile filter values leave the executed query structure intact | `src/query/records.ts` | `tests/integration/aggregate-related.test.ts` - `hostile inputs across three read paths preserve SQL shape or fail before execution` | done | The PostgreSQL observer covers search, aggregate and lookup. Report tests compare observed SQL across bound values. Compiled-tool tests verify role-scoped invocation. |
 | Verify an over-limit result produces a continuation cursor and a true truncation flag | `src/query/records.ts`, `src/query/cursor.ts` | `tests/integration/record-queries.test.ts` - `lookahead distinguishes one fewer, exactly the limit and one extra` | done | Search checks the exact boundary and signs a cursor using the last returned row. |
-| Measure p95 below three seconds on an indexed table of one million rows | `tests/perf/benchmark.ts` | `docs/PERF_RESULTS.md` | done | 1,000,600 invoices, 660 calls, combined p95 412.35 ms. |
+| Measure p95 below three seconds on an indexed table of one million rows | `tests/perf/benchmark.ts` | `docs/PERF_RESULTS.md` | done | 1,000,600 invoices, 660 calls. Original p95 412.35 ms; release rerun 704.56 ms (docs/AUDIT.md). |
 | Verify a custom connector session in each of Claude and ChatGPT | Local client checks | `docs/MANUAL_TESTS.md` | manual, partial: local only | Pending human sign-off. Earlier owner-reported local Claude and Studio use; two-identity checklist supplied. ChatGPT needs public HTTPS. |
 | Time an independent engineer configuring client two in under four hours | Timed second-client setup | `docs/CLIENT_WALKTHROUGH.md` | manual | Pending independent human run. Record wall-clock time, problems and assistance. |
 

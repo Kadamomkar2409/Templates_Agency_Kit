@@ -71,7 +71,8 @@ test('table and card render the actual scoped tool output',async () => {
 const executable = [process.env.CHROME_BIN, chromium.executablePath(),'/usr/bin/chromium','/usr/bin/google-chrome',
   'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(path=>path && existsSync(path));
-test('bundled widget uses the MCP Apps bridge for sorting and cursor pages', {skip:executable ? false:'No installed Chromium'}, async () => {
+test('bundled widget uses the MCP Apps bridge for sorting and cursor pages', async () => {
+  assert.ok(executable, 'Set CHROME_BIN to an installed Chromium browser for the widget test');
   const bundle = await build({entryPoints:['src/widgets/tests/host.ts'],bundle:true,write:false,platform:'browser',format:'iife'});
   const browser = await chromium.launch({executablePath:executable,headless:true});
   try {

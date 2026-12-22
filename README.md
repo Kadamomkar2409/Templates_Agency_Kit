@@ -135,7 +135,7 @@ Search and named reports display a sortable result table with types, mask indica
 
 | Command from repository root | Coverage and prerequisites |
 | --- | --- |
-| `docker compose --profile auth up -d postgres keycloak` then `npm test` | Default build and automated suites against the local fixtures, including access control, injection, pagination, OAuth and widget rendering. Set both Keycloak secrets before starting the profile. |
+| `docker compose --profile auth up -d postgres keycloak` then `npm test` | Default build and automated suites against the local fixtures, including access control, injection, pagination, OAuth and widget rendering. Set both Keycloak secrets before starting the profile. The widget bridge test requires an installed Chromium browser; set CHROME_BIN if it is outside the detected paths. |
 | `npm run test:auth` | Starts the profile and exercises real tokens against the HTTP server. Allow about 1 GiB for the Keycloak container (about 612 MiB observed). |
 | `npm run db:perf` then `npm run test:perf` | Separate million-invoice fixture fieldops_perf and benchmark; outside the default suite. |
 | `npm run acceptance:summary` | Prints recorded statuses and evidence for acceptance tests 1–6. |
